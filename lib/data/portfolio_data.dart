@@ -15,7 +15,7 @@ class PortfolioData {
   static const String email = 'rupesh.rajak.flutter@gmail.com';
   static const String phone = '+91 9516687164';
   static const String phoneRaw = '+919516687164';
-  static const String linkedin = 'https://www.linkedin.com/in/rupesh-rajak-38ab9132a/';
+  static const String linkedin = 'https://www.linkedin.com/in/iamrupeshrajak/';
   static const String github = 'https://github.com/rupeshrajak0285';
   static const String pubDev = 'https://pub.dev/packages/json_form_engine';
   static const String resumeAsset = 'assets/docs/Rupesh_Rajak_Resume.pdf';
@@ -29,22 +29,27 @@ class PortfolioData {
   ];
 
   static const String summary =
-      'Senior Flutter Developer with 3.5+ years of experience architecting, building and shipping '
-      'production-grade cross-platform applications across CRM, healthcare, fintech and EdTech. '
-      'I own the complete product lifecycle, from requirement analysis and architecture design to '
-      'App Store and Play Store release management.';
+      'Senior Flutter Developer with 3.5+ years of experience building and shipping production apps '
+      'in CRM, healthcare, fintech and EdTech. I handle everything from architecture to Play Store '
+      'and App Store release, with strong native (Twilio VoIP, BLE) and Odoo integration skills.';
 
-  static const String aboutLong =
-      'I specialise in deep native platform integration via Platform Channels: Twilio Voice VoIP, '
-      'CallKit, PushKit and IoT/BLE health devices. I have built ERP integration layers for Odoo '
-      '(JSON-RPC / XML-RPC) and champion clean, scalable MVVM and Clean Architecture with BLoC, '
-      'Provider, GetX and Riverpod.\n\n'
-      'I am recognised for solving hard production issues, from release-only native crashes to '
-      'performance bottlenecks, mentoring developers, and publishing open-source packages on pub.dev.';
+  static const List<String> whyChooseMe = [
+    'End-to-end ownership: requirements, architecture, development and store release.',
+    'Deep native skills: Twilio VoIP, CallKit, PushKit and BLE health devices.',
+    'Odoo ERP specialist: 2 Flutter apps published on the Odoo Apps Store.',
+    'Clean, scalable code with MVVM / BLoC, and fast fixes for tough production bugs.',
+  ];
+
+  static const List<String> experienceSummary = [
+    'Pragmatic Techsoft (2026 – now): Chivalry CRM with VoIP, plus Odoo apps for apartment maintenance, fitness, healthcare and delivery.',
+    'Vizzhy Inc (2025 – 2026): healthcare app with IoT / BLE devices and Azure streaming.',
+    'LOGIMONK (2022 – 2025): fintech, EdTech and enterprise web apps on both stores.',
+  ];
 
   static const List<Stat> stats = [
     Stat(value: 3.5, suffix: '+', label: 'Years Experience'),
     Stat(value: 17, suffix: '+', label: 'Apps Built'),
+    Stat(value: 2, suffix: '', label: 'Odoo Store Apps'),
     Stat(value: 3, suffix: '', label: 'Industries'),
     Stat(value: 1, suffix: '', label: 'pub.dev Package'),
   ];
@@ -172,7 +177,7 @@ class PortfolioData {
         'Own complete release engineering for the company: Android keystore signing, ProGuard / R8 configuration, App Store Connect setup and production submissions to both stores.',
         'Diagnosed and resolved a critical release-only native crash (R8 stripping Twilio JNI symbols) through logcat / tombstone analysis and custom ProGuard keep rules, unblocking the production launch.',
         'Published and maintain json_form_engine, an open-source JSON-driven dynamic form builder on pub.dev, adopted across internal projects.',
-        'Delivering a portfolio of Odoo-integrated apps in parallel: a delivery driver application and SocietyDesk, a dual-portal apartment maintenance product built on Odoo Helpdesk.',
+        'Delivering a portfolio of Odoo-integrated apps in parallel: a delivery driver application, the Apartment Maintenance Mobile App (live on the Odoo Apps Store) and a Fitness Tracker Mobile App, also published on the Odoo Apps Store.',
       ],
     ),
     Experience(
@@ -372,22 +377,27 @@ class PortfolioData {
       webUrl: 'https://www.pimshq.com/',
     ),
     Project(
-      title: 'SocietyDesk',
+      title: 'Apartment Maintenance Mobile App',
       category: 'PropTech · Odoo',
-      tagline: 'Dual-portal apartment maintenance built on Odoo Helpdesk.',
+      tagline: 'Resident, admin and technician maintenance app, live on the Odoo Apps Store.',
       description:
-          'One Flutter app, two portals. Residents raise maintenance tickets with photos, track status, approve work, pay and rate. Technicians receive assigned jobs, check in, complete with proof photos and collect payment. Runs on the official Odoo Helpdesk via JSON-RPC with an offline-first local store.',
+          'Role-based mobile app for apartment communities, published for Odoo 19. Residents raise categorised tickets with priority and photo evidence and track live status; administrators assign and reassign work on the move; technicians receive jobs, update progress and record completed work from the field. Everything syncs to one central Odoo workspace through JSON-RPC with push notifications.',
       features: [
-        'Resident & technician portals',
-        'Odoo Helpdesk ticket sync (JSON-RPC)',
-        'Photo attachments & chatter updates',
-        'Parts ordering via stock pickings',
+        'Resident, admin & technician portals',
+        'Categorised tickets with priority & photos',
+        'Assignment, reassignment & live status tracking',
+        'Push notifications on ticket activity',
+        'Odoo 19 Helpdesk sync (JSON-RPC)',
         'Offline-first MVVM + BLoC + Repository',
       ],
-      tech: ['Flutter', 'Odoo Helpdesk', 'JSON-RPC', 'BLoC', 'SQLite'],
+      tech: ['Flutter', 'Odoo 19', 'Helpdesk', 'JSON-RPC', 'BLoC', 'SQLite'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
       accent: AppColors.secondary,
       icon: 'assets/images/screens/societydesk/icon.png',
+      odooUrl: 'https://apps.odoo.com/apps/modules/19.0/apartment_maintenance_mobile_app',
+      videoUrl: 'https://youtu.be/e6cndLYYNoY',
+      videoTitle: 'Apartment Maintenance Ticket Management in Odoo 19 | Full demo',
+      featured: true,
     ),
     Project(
       title: 'LeadTracker Pro',
@@ -426,17 +436,26 @@ class PortfolioData {
       icon: 'assets/images/screens/room_radar/icon.png',
     ),
     Project(
-      title: 'Fitness Studio Management',
+      title: 'Fitness Tracker Mobile App',
       category: 'Fitness · Odoo',
-      tagline: 'Members, trainers and admin in one app.',
+      tagline: 'Workout plans, diet and client progress, live on the Odoo Apps Store.',
       description:
-          'Fitness studio management app bringing members, trainers and studio admins into a single Flutter codebase with role-based dashboards.',
-      features: ['Member, trainer & admin roles', 'Dashboards per role', 'Registration & login flows'],
-      tech: ['Flutter', 'Odoo', 'MVVM'],
+          'Mobile app for gyms, fitness centres and personal trainers, published for Odoo 19. Clients follow coach-assigned workout and diet plans, log water, sleep, steps, mood and meals, submit body measurements with progress photos and read coach feedback, all synced to Odoo.',
+      features: [
+        'Client login, Remember Me & email password reset',
+        'Day-wise workout plans with alternative exercises',
+        'Personalised diet plans & daily food logs',
+        'Weekly measurements, progress photos & 30/90-day charts',
+        'Coach feedback & trainer contact',
+      ],
+      tech: ['Flutter', 'Odoo 19', 'JSON-RPC', 'MVVM'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
       accent: AppColors.success,
       icon: 'assets/images/screens/fitness/icon.png',
-      inProgress: true,
+      odooUrl: 'https://apps.odoo.com/apps/modules/19.0/pragmatic_fitness_mobile_app',
+      videoUrl: 'https://youtu.be/2aM7HNb9rZ0',
+      videoTitle: 'Odoo Fitness Tracker Mobile App Demo | Workout Plans, Diet & Client Progress',
+      featured: true,
     ),
     Project(
       title: 'Spa & Salon All-in-One',
@@ -451,7 +470,7 @@ class PortfolioData {
       inProgress: true,
     ),
     Project(
-      title: 'Pragtech Healthcare',
+      title: 'Healthcare Mobile App',
       category: 'Healthcare · Odoo',
       tagline: 'Patient and doctor portals for appointments, labs and imaging.',
       description:
@@ -466,6 +485,13 @@ class PortfolioData {
       tech: ['Flutter', 'Odoo', 'Firebase', 'FCM', 'REST'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
       accent: AppColors.success,
+      icon: 'assets/images/screens/healthcare/icon.png',
+      screenshots: [
+        'assets/images/screens/healthcare/s1.png',
+        'assets/images/screens/healthcare/s2.png',
+        'assets/images/screens/healthcare/s3.png',
+        'assets/images/screens/healthcare/s4.png',
+      ],
     ),
     Project(
       title: 'ACGS Webshop',

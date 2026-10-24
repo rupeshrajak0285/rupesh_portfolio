@@ -64,6 +64,9 @@ class Project {
     this.webUrl,
     this.pubDevUrl,
     this.githubUrl,
+    this.odooUrl,
+    this.videoUrl,
+    this.videoTitle,
     this.featured = false,
   });
   final String title;
@@ -83,21 +86,33 @@ class Project {
   final String? webUrl;
   final String? pubDevUrl;
   final String? githubUrl;
+  final String? odooUrl;
+  final String? videoUrl;
+  final String? videoTitle;
   final bool featured;
 
   bool get hasScreens => screenshots.isNotEmpty;
+
+  /// YouTube id parsed from [videoUrl], used for the thumbnail.
+  String? get videoId {
+    final uri = videoUrl == null ? null : Uri.tryParse(videoUrl!);
+    if (uri == null) return null;
+    return uri.host.contains('youtu.be') ? uri.pathSegments.firstOrNull : uri.queryParameters['v'];
+  }
 
   /// Filter tags used by the projects grid.
   List<String> get tags => [
         if (hasStoreLinks && pubDevUrl == null) 'On Stores',
         if (tech.any((t) => t.toLowerCase().contains('odoo'))) 'Odoo',
         if (tech.any((t) => t.toLowerCase().contains('firebase'))) 'Firebase',
+        if (odooUrl != null) 'Odoo Store',
+        if (videoUrl != null) 'Demo Video',
         if (platforms.contains(ProjectPlatform.web)) 'Web',
         if (platforms.contains(ProjectPlatform.package)) 'Open Source',
       ];
 
   bool get hasStoreLinks =>
-      playStoreUrl != null || appStoreUrl != null || webUrl != null || pubDevUrl != null;
+      playStoreUrl != null || appStoreUrl != null || webUrl != null || pubDevUrl != null || odooUrl != null;
 }
 
 class Education {

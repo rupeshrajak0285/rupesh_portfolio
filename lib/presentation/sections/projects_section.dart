@@ -28,7 +28,7 @@ class ProjectsSection extends StatefulWidget {
 }
 
 class _ProjectsSectionState extends State<ProjectsSection> {
-  static const _filters = ['All', 'On Stores', 'Odoo', 'Firebase', 'Web', 'Open Source'];
+  static const _filters = ['All', 'On Stores', 'Odoo', 'Odoo Store', 'Demo Video', 'Firebase', 'Web', 'Open Source'];
   String _filter = 'All';
 
   List<Project> get _visible =>
@@ -52,7 +52,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
           SectionHeader(
             eyebrow: 'projects',
             title: '$total apps, one codebase philosophy',
-            subtitle: 'Production apps live on the Play Store and App Store, Odoo-integrated business apps, and open-source work on pub.dev.',
+            subtitle: 'Production apps on the Play Store and App Store, Odoo apps published on the Odoo Apps Store with video demos, and open-source work on pub.dev.',
           ),
           const SizedBox(height: 32),
           Reveal(
@@ -205,6 +205,8 @@ class ProjectCard extends StatelessWidget {
                     if (p.appStoreUrl != null) _StoreBadge(asset: 'assets/images/app_store.png', label: 'App Store', url: p.appStoreUrl!),
                     if (p.webUrl != null) _StoreBadge(icon: FontAwesomeIcons.globe.data, label: 'Visit site', url: p.webUrl!),
                     if (p.pubDevUrl != null) _StoreBadge(icon: FontAwesomeIcons.dartLang.data, label: 'pub.dev', url: p.pubDevUrl!),
+                    if (p.odooUrl != null) _StoreBadge(icon: Icons.storefront_rounded, label: 'Odoo Apps Store', url: p.odooUrl!),
+                    if (p.videoUrl != null) _StoreBadge(icon: FontAwesomeIcons.youtube.data, label: 'Demo video', url: p.videoUrl!),
                     const Spacer(),
                     Text(p.hasScreens ? '${p.screenshots.length} screens' : 'Details',
                         style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600, fontSize: 13)),
@@ -447,6 +449,10 @@ class ProjectDetailDialog extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(p.description, style: Theme.of(context).textTheme.bodyLarge),
+                      if (p.videoUrl != null) ...[
+                        const SizedBox(height: 22),
+                        _VideoCard(project: p),
+                      ],
                       const SizedBox(height: 22),
                       Text('// key_features', style: GoogleFonts.jetBrainsMono(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600)),
                       const SizedBox(height: 10),
@@ -472,6 +478,8 @@ class ProjectDetailDialog extends StatelessWidget {
                           children: [
                             if (p.playStoreUrl != null) PrimaryButton(label: 'Google Play', icon: FontAwesomeIcons.googlePlay.data, onPressed: () => UrlUtils.open(p.playStoreUrl!)),
                             if (p.appStoreUrl != null) OutlineButton(label: 'App Store', icon: FontAwesomeIcons.apple.data, onPressed: () => UrlUtils.open(p.appStoreUrl!)),
+                            if (p.odooUrl != null) PrimaryButton(label: 'Odoo Apps Store', icon: Icons.storefront_rounded, onPressed: () => UrlUtils.open(p.odooUrl!)),
+                            if (p.videoUrl != null) OutlineButton(label: 'Watch demo', icon: FontAwesomeIcons.youtube.data, onPressed: () => UrlUtils.open(p.videoUrl!)),
                             if (p.webUrl != null) PrimaryButton(label: 'Visit Website', icon: FontAwesomeIcons.globe.data, onPressed: () => UrlUtils.open(p.webUrl!)),
                             if (p.pubDevUrl != null) PrimaryButton(label: 'View on pub.dev', icon: FontAwesomeIcons.dartLang.data, onPressed: () => UrlUtils.open(p.pubDevUrl!)),
                             if (p.githubUrl != null) OutlineButton(label: 'GitHub', icon: FontAwesomeIcons.github.data, onPressed: () => UrlUtils.open(p.githubUrl!)),
@@ -482,6 +490,70 @@ class ProjectDetailDialog extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// YouTube demo: thumbnail with a play button that opens the video.
+class _VideoCard extends StatelessWidget {
+  const _VideoCard({required this.project});
+  final Project project;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = project;
+    final id = p.videoId;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: () {
+          FirebaseService.instance.logEvent('video_open', {'project': p.title});
+          UrlUtils.open(p.videoUrl!);
+        },
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            decoration: BoxDecoration(border: Border.all(color: p.accent.withValues(alpha: .4)), borderRadius: BorderRadius.circular(16)),
+            child: AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (id != null)
+                    Image.network(
+                      'https://i.ytimg.com/vi/$id/hqdefault.jpg',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(color: AppColors.surfaceElevated),
+                    )
+                  else
+                    Container(color: AppColors.surfaceElevated),
+                  Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
+                  Center(
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.red.shade600, boxShadow: [BoxShadow(color: Colors.red.withValues(alpha: .5), blurRadius: 30)]),
+                      child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 42),
+                    ),
+                  ),
+                  Positioned(
+                    left: 16,
+                    right: 16,
+                    bottom: 12,
+                    child: Row(
+                      children: [
+                        Icon(FontAwesomeIcons.youtube.data, size: 16, color: Colors.white),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(p.videoTitle ?? 'Watch demo on YouTube', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13.5))),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

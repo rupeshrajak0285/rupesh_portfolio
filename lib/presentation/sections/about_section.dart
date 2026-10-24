@@ -134,10 +134,14 @@ class _BioTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text('Who I am', style: Theme.of(context).textTheme.titleLarge),
+          Text('Why choose me', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 12),
-          Text(PortfolioData.aboutLong, style: Theme.of(context).textTheme.bodyLarge!.copyWith(fontSize: 15.5)),
-          const SizedBox(height: 22),
+          for (final w in PortfolioData.whyChooseMe) _Point(icon: FontAwesomeIcons.circleCheck.data, text: w, color: AppColors.accent),
+          const SizedBox(height: 18),
+          Text('Experience at a glance', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          for (final e in PortfolioData.experienceSummary) _Point(icon: FontAwesomeIcons.briefcase.data, text: e, color: AppColors.primary),
+          const SizedBox(height: 18),
           Wrap(
             spacing: 10,
             runSpacing: 10,
@@ -147,6 +151,28 @@ class _BioTile extends StatelessWidget {
               _InfoRow(icon: FontAwesomeIcons.phone.data, text: PortfolioData.phone),
             ],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Point extends StatelessWidget {
+  const _Point({required this.icon, required this.text, required this.color});
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(padding: const EdgeInsets.only(top: 4), child: Icon(icon, size: 13, color: color)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 14.5))),
         ],
       ),
     );
