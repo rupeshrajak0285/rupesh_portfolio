@@ -46,7 +46,7 @@ class FooterSection extends StatelessWidget {
                       ],
                     ),
                     if (!isMobile) const Spacer() else const SizedBox(height: 20),
-                    Wrap(
+                    (isMobile ? (Widget w) => w : (Widget w) => Flexible(flex: 6, child: w))(Wrap(
                       spacing: 4,
                       alignment: WrapAlignment.center,
                       children: [
@@ -57,7 +57,7 @@ class FooterSection extends StatelessWidget {
                             child: Text(s.label),
                           ),
                       ],
-                    ),
+                    )),
                     if (!isMobile) const SizedBox(width: 24) else const SizedBox(height: 20),
                     Wrap(
                       spacing: 10,

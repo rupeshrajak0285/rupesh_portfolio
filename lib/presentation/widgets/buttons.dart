@@ -33,7 +33,11 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOut,
-          transform: Matrix4.diagonal3Values(_hover ? 1.03 : 1, _hover ? 1.03 : 1, 1),
+          transform: Matrix4.diagonal3Values(
+            _hover ? 1.03 : 1,
+            _hover ? 1.03 : 1,
+            1,
+          ),
           transformAlignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
           decoration: BoxDecoration(
@@ -54,17 +58,24 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                 const SizedBox(
                   width: 18,
                   height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
                 )
               else if (widget.icon != null)
                 Icon(widget.icon, size: 18, color: Colors.white),
-              if (widget.icon != null || widget.loading) const SizedBox(width: 10),
-              Text(
-                widget.label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
+              if (widget.icon != null || widget.loading)
+                const SizedBox(width: 10),
+              Flexible(
+                child: Text(
+                  widget.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ],
@@ -105,7 +116,9 @@ class _OutlineButtonState extends State<OutlineButton> {
           duration: const Duration(milliseconds: 220),
           padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
           decoration: BoxDecoration(
-            color: _hover ? Colors.white.withValues(alpha: .06) : Colors.transparent,
+            color: _hover
+                ? Colors.white.withValues(alpha: .06)
+                : Colors.transparent,
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
               color: _hover ? AppColors.secondary : AppColors.borderStrong,
@@ -119,12 +132,15 @@ class _OutlineButtonState extends State<OutlineButton> {
                 Icon(widget.icon, size: 18, color: AppColors.textPrimary),
                 const SizedBox(width: 10),
               ],
-              Text(
-                widget.label,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
+              Flexible(
+                child: Text(
+                  widget.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
                 ),
               ),
             ],
@@ -173,7 +189,9 @@ class _SocialIconButtonState extends State<SocialIconButton> {
             decoration: BoxDecoration(
               color: _hover ? AppColors.primary : AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: _hover ? AppColors.primary : AppColors.border),
+              border: Border.all(
+                color: _hover ? AppColors.primary : AppColors.border,
+              ),
               boxShadow: [
                 if (_hover)
                   BoxShadow(

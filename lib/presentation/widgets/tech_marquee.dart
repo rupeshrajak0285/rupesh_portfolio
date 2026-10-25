@@ -41,7 +41,10 @@ class _TechMarqueeState extends State<TechMarquee> with SingleTickerProviderStat
       ).createShader(r),
       blendMode: BlendMode.dstIn,
       child: ClipRect(
-        child: AnimatedBuilder(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const NeverScrollableScrollPhysics(),
+          child: AnimatedBuilder(
           animation: _c,
           builder: (_, __) {
             final total = _rowWidth == 0 ? 1.0 : _rowWidth;
@@ -60,6 +63,7 @@ class _TechMarqueeState extends State<TechMarquee> with SingleTickerProviderStat
               ),
             );
           },
+          ),
         ),
       ),
     );
