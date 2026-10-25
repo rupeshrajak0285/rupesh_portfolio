@@ -188,12 +188,21 @@ class _StatsTile extends StatelessWidget {
     return HoverCard(
       glow: AppColors.accent,
       padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
-      child: GridView.count(
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        crossAxisCount: 2,
-        childAspectRatio: isMobile ? 1.4 : 1.25,
-        children: [for (final s in PortfolioData.stats) AnimatedCounter(value: s.value, suffix: s.suffix, label: s.label)],
+      child: Table(
+        children: [
+          for (var i = 0; i < PortfolioData.stats.length; i += 2)
+            TableRow(
+              children: [
+                for (var j = i; j < i + 2; j++)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: isMobile ? 14 : 18),
+                    child: j < PortfolioData.stats.length
+                        ? AnimatedCounter(value: PortfolioData.stats[j].value, suffix: PortfolioData.stats[j].suffix, label: PortfolioData.stats[j].label)
+                        : const SizedBox.shrink(),
+                  ),
+              ],
+            ),
+        ],
       ),
     );
   }
