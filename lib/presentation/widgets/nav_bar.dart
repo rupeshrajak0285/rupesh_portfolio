@@ -61,7 +61,7 @@ class NavBar extends StatelessWidget {
                             OutlineButton(
                               label: 'Resume',
                               icon: FontAwesomeIcons.fileArrowDown.data,
-                              onPressed: () => UrlUtils.open(PortfolioData.resumeAsset),
+                              onPressed: () => UrlUtils.open(PortfolioData.resumeUrl),
                             ),
                             const SizedBox(width: 12),
                             PrimaryButton(
@@ -257,7 +257,7 @@ class MobileMenu extends StatelessWidget {
                   PrimaryButton(
                     label: 'Download Resume',
                     icon: FontAwesomeIcons.fileArrowDown.data,
-                    onPressed: () => UrlUtils.open(PortfolioData.resumeAsset),
+                    onPressed: () => UrlUtils.open(PortfolioData.resumeUrl),
                   ),
                   const SizedBox(height: 18),
                   Row(

@@ -206,7 +206,7 @@ class _HeroText extends StatelessWidget {
           runSpacing: 14,
           children: [
             PrimaryButton(label: 'View Projects', icon: FontAwesomeIcons.arrowRight.data, onPressed: () => nav.scrollTo(NavSection.projects)),
-            OutlineButton(label: 'Download Resume', icon: FontAwesomeIcons.fileArrowDown.data, onPressed: () => UrlUtils.open(PortfolioData.resumeAsset)),
+            OutlineButton(label: 'Download Resume', icon: FontAwesomeIcons.fileArrowDown.data, onPressed: () => UrlUtils.open(PortfolioData.resumeUrl)),
           ],
         ).animate(delay: 600.ms).fadeIn(duration: 600.ms).slideY(begin: .3),
         const SizedBox(height: 36),

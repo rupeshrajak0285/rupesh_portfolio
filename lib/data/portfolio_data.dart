@@ -18,6 +18,9 @@ class PortfolioData {
   static const String linkedin = 'https://www.linkedin.com/in/iamrupeshrajak/';
   static const String github = 'https://github.com/rupeshrajak0285';
   static const String pubDev = 'https://pub.dev/packages/json_form_engine';
+  /// Public Google Drive link to the current résumé (what the Resume buttons open).
+  static const String resumeUrl = 'https://drive.google.com/file/d/1v4mU9mQsjSibT_eX72Vnb53JXckKTzFM/view?usp=sharing';
+  /// Bundled copy kept in the build for offline / direct access.
   static const String resumeAsset = 'assets/docs/Rupesh_Rajak_Resume.pdf';
   static const String siteUrl = 'https://rupeshflutter.web.app';
 
