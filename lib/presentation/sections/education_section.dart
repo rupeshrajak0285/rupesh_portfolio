@@ -29,7 +29,7 @@ class EducationSection extends StatelessWidget {
           const SizedBox(height: 56),
           LayoutBuilder(
             builder: (context, constraints) {
-              const gap = 20.0;
+              const gap = 16.0;
               final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
               return Wrap(
                 spacing: gap,
@@ -82,11 +82,11 @@ class _EducationCard extends StatelessWidget {
               TagChip(edu.year, color: AppColors.warning, small: true),
             ],
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Text(edu.degree, style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18)),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Text(edu.institution, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
             children: [
               Icon(FontAwesomeIcons.award.data, size: 14, color: AppColors.success),

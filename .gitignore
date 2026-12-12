@@ -48,3 +48,9 @@ app.*.map.json
 .claude/
 build/
 *.log
+
+# Build-time secrets for deploy_pages.sh (EmailJS ids, admin passphrase)
+.env.local
+
+# Rendered intro video (kept locally, too large for the repo)
+docs/*.mp4

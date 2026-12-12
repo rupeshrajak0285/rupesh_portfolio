@@ -44,7 +44,8 @@ class _CodeWindowState extends State<CodeWindow> with SingleTickerProviderStateM
   @override
   Widget build(BuildContext context) {
     final mono = GoogleFonts.jetBrainsMono(fontSize: widget.fontSize, height: 1.6);
-    return Container(
+    return RepaintBoundary(
+      child: Container(
       width: widget.width,
       decoration: BoxDecoration(
         color: const Color(0xFF0B1020),
@@ -100,6 +101,7 @@ class _CodeWindowState extends State<CodeWindow> with SingleTickerProviderStateM
           ),
         ],
       ),
+    ),
     );
   }
 

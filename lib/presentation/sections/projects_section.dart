@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
@@ -10,10 +11,12 @@ import '../../core/utils/url_utils.dart';
 import '../../data/models/models.dart';
 import '../../data/portfolio_data.dart';
 import '../../services/firebase_service.dart';
+import '../providers/nav_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/device_frame.dart';
 import '../widgets/glow_blob.dart';
 import '../widgets/hover_card.dart';
+import '../widgets/pressable.dart';
 import '../widgets/reveal.dart';
 import '../widgets/section_container.dart';
 import '../widgets/section_header.dart';
@@ -30,6 +33,31 @@ class ProjectsSection extends StatefulWidget {
 class _ProjectsSectionState extends State<ProjectsSection> {
   static const _filters = ['All', 'On Stores', 'Odoo', 'Odoo Store', 'Demo Video', 'Firebase', 'Web', 'Open Source'];
   String _filter = 'All';
+  ValueNotifier<String>? _external;
+
+  @override
+  void initState() {
+    super.initState();
+    _external = context.read<NavProvider>().projectFilter;
+    _filter = _external!.value;
+    _external!.addListener(_onExternalFilter);
+  }
+
+  void _onExternalFilter() {
+    final f = _external!.value;
+    if (f != _filter && _filters.contains(f) && mounted) setState(() => _filter = f);
+  }
+
+  @override
+  void dispose() {
+    _external?.removeListener(_onExternalFilter);
+    super.dispose();
+  }
+
+  void _select(String f) {
+    setState(() => _filter = f);
+    _external?.value = f;
+  }
 
   List<Project> get _visible =>
       _filter == 'All' ? PortfolioData.projects : PortfolioData.projects.where((p) => p.tags.contains(_filter)).toList();
@@ -66,7 +94,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                     label: f,
                     count: f == 'All' ? total : PortfolioData.projects.where((p) => p.tags.contains(f)).length,
                     selected: _filter == f,
-                    onTap: () => setState(() => _filter = f),
+                    onTap: () => _select(f),
                   ),
               ],
             ),
@@ -74,7 +102,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
           const SizedBox(height: 40),
           LayoutBuilder(
             builder: (context, constraints) {
-              const gap = 22.0;
+              const gap = 24.0;
               final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
               final visible = _visible;
               return AnimatedSwitcher(
@@ -112,18 +140,18 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: '$label ($count)',
+      ringRadius: 999,
+      builder: (context, s) => AnimatedContainer(
           duration: const Duration(milliseconds: 220),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           decoration: BoxDecoration(
             gradient: selected ? AppColors.primaryGradient : null,
-            color: selected ? null : AppColors.surfaceElevated,
+            color: selected ? null : (s.highlighted ? AppColors.surfaceElevated.withValues(alpha: .9) : AppColors.surfaceElevated),
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: selected ? Colors.transparent : AppColors.border),
+            border: Border.all(color: selected ? Colors.transparent : (s.highlighted ? AppColors.primary.withValues(alpha: .5) : AppColors.border)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -138,7 +166,6 @@ class _FilterChip extends StatelessWidget {
             ],
           ),
         ),
-      ),
     );
   }
 }
@@ -147,19 +174,33 @@ class ProjectCard extends StatelessWidget {
   const ProjectCard({super.key, required this.project});
   final Project project;
 
+  static final Set<String> _precached = {};
+
+  /// Warms the image cache for the dialog gallery while the pointer hovers.
+  void _precache(BuildContext context) {
+    if (!_precached.add(project.title)) return;
+    for (final s in project.screenshots) {
+      precacheImage(AssetImage(s), context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = project;
     return HoverCard(
       glow: p.accent,
       padding: EdgeInsets.zero,
+      semanticLabel: '${p.title}: ${p.tagline}',
+      onHoverChanged: (h) {
+        if (h) _precache(context);
+      },
       onTap: () => _showDetails(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _ProjectVisual(project: p),
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -192,7 +233,7 @@ class ProjectCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 Text(p.tagline, style: Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 13.5), maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -355,17 +396,21 @@ class _StoreBadge extends StatelessWidget {
       padding: const EdgeInsets.only(right: 8),
       child: Tooltip(
         message: label,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            onTap: () => UrlUtils.open(url),
-            child: Container(
-              width: 34,
-              height: 34,
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(color: AppColors.surfaceElevated, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
-              child: asset != null ? Image.asset(asset!, fit: BoxFit.contain) : Icon(icon, size: 15, color: AppColors.textPrimary),
+        child: Pressable(
+          onTap: () => UrlUtils.open(url),
+          semanticLabel: label,
+          ringRadius: 10,
+          builder: (context, s) => AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 34,
+            height: 34,
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceElevated,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: s.highlighted ? AppColors.primary.withValues(alpha: .6) : AppColors.border),
             ),
+            child: asset != null ? Image.asset(asset!, fit: BoxFit.contain) : Icon(icon, size: 15, color: AppColors.textPrimary),
           ),
         ),
       ),
@@ -400,7 +445,7 @@ class ProjectDetailDialog extends StatelessWidget {
               children: [
                 // header
                 Container(
-                  padding: EdgeInsets.fromLTRB(isMobile ? 20 : 30, 24, 16, 20),
+                  padding: EdgeInsets.fromLTRB(isMobile ? 24 : 32, 24, 16, 24),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(colors: [p.accent.withValues(alpha: .22), Colors.transparent]),
                   ),
@@ -444,18 +489,24 @@ class ProjectDetailDialog extends StatelessWidget {
                     child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Image.asset(p.image!, fit: BoxFit.cover)),
                   ),
                 Padding(
-                  padding: EdgeInsets.all(isMobile ? 20 : 30),
+                  padding: EdgeInsets.all(isMobile ? 24 : 32),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (p.hasCaseStudy) ...[
+                        _CaseStudy(project: p, stacked: !Responsive.isDesktop(context)),
+                        const SizedBox(height: 24),
+                        Text('// the_full_story', style: GoogleFonts.jetBrainsMono(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 8),
+                      ],
                       Text(p.description, style: Theme.of(context).textTheme.bodyLarge),
                       if (p.videoUrl != null) ...[
-                        const SizedBox(height: 22),
+                        const SizedBox(height: 24),
                         _VideoCard(project: p),
                       ],
-                      const SizedBox(height: 22),
+                      const SizedBox(height: 24),
                       Text('// key_features', style: GoogleFonts.jetBrainsMono(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 8),
                       for (final f in p.features)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
@@ -468,10 +519,10 @@ class ProjectDetailDialog extends StatelessWidget {
                             ],
                           ),
                         ),
-                      const SizedBox(height: 18),
+                      const SizedBox(height: 16),
                       Wrap(spacing: 8, runSpacing: 8, children: [for (final t in p.tech) TagChip(t, color: p.accent)]),
                       if (p.hasStoreLinks || p.githubUrl != null) ...[
-                        const SizedBox(height: 26),
+                        const SizedBox(height: 24),
                         Wrap(
                           spacing: 12,
                           runSpacing: 12,
@@ -493,6 +544,81 @@ class ProjectDetailDialog extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Problem → Solution → Impact trio for featured projects.
+class _CaseStudy extends StatelessWidget {
+  const _CaseStudy({required this.project, required this.stacked});
+  final Project project;
+  final bool stacked;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = project;
+    final cells = [
+      _CaseCell(step: '01', label: 'Problem', icon: FontAwesomeIcons.triangleExclamation.data, color: AppColors.warning, text: p.problem!),
+      _CaseCell(step: '02', label: 'Solution', icon: FontAwesomeIcons.lightbulb.data, color: p.accent, text: p.solution!),
+      _CaseCell(step: '03', label: 'Impact', icon: FontAwesomeIcons.chartLine.data, color: AppColors.success, text: p.impact!),
+    ];
+    if (stacked) {
+      return Column(
+        children: [
+          for (var i = 0; i < cells.length; i++) ...[
+            if (i > 0) const SizedBox(height: 16),
+            cells[i],
+          ],
+        ],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < cells.length; i++) ...[
+            if (i > 0) const SizedBox(width: 16),
+            Expanded(child: cells[i]),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _CaseCell extends StatelessWidget {
+  const _CaseCell({required this.step, required this.label, required this.icon, required this.color, required this.text});
+  final String step;
+  final String label;
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: .3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: 8),
+              Text(label.toUpperCase(), style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700, letterSpacing: 1.4)),
+              const Spacer(),
+              Text(step, style: GoogleFonts.jetBrainsMono(color: color.withValues(alpha: .7), fontSize: 11)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(text, style: Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 14, color: AppColors.textPrimary.withValues(alpha: .92))),
+        ],
       ),
     );
   }

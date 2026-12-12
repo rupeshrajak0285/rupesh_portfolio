@@ -23,6 +23,12 @@ class PortfolioData {
   /// Bundled copy kept in the build for offline / direct access.
   static const String resumeAsset = 'assets/docs/Rupesh_Rajak_Resume.pdf';
   static const String siteUrl = 'https://rupeshflutter.web.app';
+  /// Source of this site.
+  static const String repoUrl = 'https://github.com/rupeshrajak0285/rupesh_portfolio';
+  /// Short availability line used in the hero badge.
+  static const String availability = 'Open to work · Remote / Pune';
+  /// Pre-filled subject for the "Email me" CTAs.
+  static const String enquirySubject = 'Flutter project / senior role enquiry';
 
   static const List<String> heroTitles = [
     'Senior Flutter Developer',
@@ -251,6 +257,12 @@ class PortfolioData {
       icon: 'assets/images/screens/chivalry/icon.png',
       screenshots: ['assets/images/screens/chivalry/s1.png', 'assets/images/screens/chivalry/s2.png', 'assets/images/screens/chivalry/s3.png', 'assets/images/screens/chivalry/s4.png', 'assets/images/screens/chivalry/s5.png', 'assets/images/screens/chivalry/s6.png'],
       featured: true,
+      problem:
+          'Sales agents at Chivalry (Australia) were switching between Odoo, WhatsApp, Meta inboxes, SMS and a desk phone to work a single lead.',
+      solution:
+          'One Flutter client on Odoo 18: a stage-filtered pipeline, a 10-tab lead timeline (Gmail, Facebook / Instagram, WhatsApp, SMS, VoIP, AI summary), quotations through web_save, and fully native Twilio calling with CallKit / PushKit on iOS and FCM-driven full-screen incoming calls on Android.',
+      impact:
+          'Every channel and the phone in one app, owned single-handedly from architecture to store release. Call logs, recordings and transcripts sync back to Odoo, and a release-only R8 crash in the Twilio JNI layer was fixed with ProGuard keep rules.',
     ),
     Project(
       title: 'Vizzhy Health & Wellness',
@@ -273,6 +285,11 @@ class PortfolioData {
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.vizzhy.multiomics',
       appStoreUrl: 'https://apps.apple.com/in/app/vizzhy/id6677031163',
       featured: true,
+      problem: 'People managing metabolic health had to type readings from their devices in by hand.',
+      solution:
+          'Bluetooth pairing for glucose monitors, blood-pressure monitors and weight scales, with readings streamed in real time through Method Channels into the Azure SDK pipeline; Dev / Staging / Prod flavors with separate signing and provisioning.',
+      impact:
+          'Live on Google Play and the App Store. Shorebird Code Push gets bug fixes to users in minutes instead of waiting on store review, with HIPAA-conscious handling of health data agreed with the backend and IoT teams.',
     ),
     Project(
       title: 'OctaveHI · Investor Portal',
@@ -445,6 +462,11 @@ class PortfolioData {
         'assets/images/screens/leadtracker/s8.png',
       ],
       featured: true,
+      problem: 'Field-sales teams lose leads between the manager who assigns them and the rep who is actually nearby.',
+      solution:
+          'A ranked "best salesperson" suggestion scored on distance, workload, territory and availability, re-ranked by real road ETA from Google Directions; geofence-checked visits, a reassignment queue for rejected leads and a live team map fed by background tracking with offline buffering.',
+      impact:
+          'Clean Architecture + BLoC with 27 Flutter test files and 41 Python tests on the companion Odoo addon (~40 RPC methods on one API model). Acceptance SLAs escalate and old location logs purge through Odoo crons.',
     ),
     Project(
       title: 'Fleet Management Mobile App',
@@ -475,6 +497,12 @@ class PortfolioData {
       ],
       odooUrl: 'https://apps.odoo.com/apps/modules/20.0/pragtech_fleet_tracking_management',
       featured: true,
+      problem:
+          'Dispatchers need to know where every driver is, what they are working on and how long their shift ran, without buying dedicated trackers.',
+      solution:
+          'Each driver\'s phone becomes the tracker: an adaptive Android foreground GPS service (5 m / 4 s moving, 25 m / 20 s parked) with backoff and route batching, shift check-in / out and reason-coded breaks on hr.attendance, task dispatch with a 50 m arrival check, and recorded tracks snapped with the Google Roads API.',
+      impact:
+          'Published on the Odoo Apps Store for Odoo 20. Offline cache with stale-data banners, en / es / ar localisation, light / dark themes and 101 test files.',
     ),
     Project(
       title: 'RoomRadar',
@@ -554,6 +582,12 @@ class PortfolioData {
         'assets/images/screens/healthcare/s4.png',
       ],
       featured: true,
+      problem:
+          'Hospitals running Pragtech\'s Odoo medical suite had the back office in Odoo, but patients and ward staff still worked on paper and phone.',
+      solution:
+          'One white-label codebase with six role-based experiences (patient, doctor, receptionist, nurse, lab technician, pharmacy) across appointments, admissions, surgeries, diagnostics, prescriptions, pharmacy billing and invoicing, plus two companion Python addons for role-targeted FCM push and a 24-hour reminder cron.',
+      impact:
+          '14 features, ~70 screens, 333 Dart files, 16 repositories and 59 unit-test files on fake repositories; en / es / ar with RTL, and branding (colours, logo, name, splash) pulled from Odoo at launch and at build time.',
     ),
     Project(
       title: 'ACGS Webshop',
@@ -642,6 +676,118 @@ class PortfolioData {
       githubUrl: '$github/scanvault',
     ),
   ];
+
+  /// Engagement types shown as chips on the "Hire me" section.
+  static const List<String> engagementTypes = [
+    'Full-time · remote or Pune',
+    'Contract / freelance',
+    'Fixed-scope MVP',
+    'Code review & consulting',
+  ];
+
+  static const String howIWork =
+      'A short architecture note before code, weekly demos on real devices, tests on the critical path and a release '
+      'checklist for every store submission. Remote-first from Pune (IST), with daily overlap for EU hours and US mornings.';
+
+  static final List<Service> services = [
+    Service(
+      title: 'Flutter app, end to end',
+      description:
+          'From requirement analysis and architecture to store release and post-production support, for Android, iOS and Web.',
+      icon: FontAwesomeIcons.mobileScreenButton.data,
+      color: AppColors.primary,
+      bullets: ['Clean Architecture / MVVM with BLoC or Provider', 'Unit & widget tests, build flavors, CI-ready', 'Play Store & App Store submissions'],
+    ),
+    Service(
+      title: 'Odoo ERP mobile integration',
+      description:
+          'Companion apps for Odoo 14 to 20: JSON-RPC / XML-RPC layer, roles from Odoo groups, offline sync and Python addons for push.',
+      icon: FontAwesomeIcons.cubes.data,
+      color: AppColors.accent,
+      bullets: ['10+ Odoo apps, 3 on the Odoo Apps Store', 'Custom addons & RPC endpoints in Python', 'odoo_network_kit as a tested transport layer'],
+    ),
+    Service(
+      title: 'Native integrations',
+      description:
+          'VoIP (Twilio, CallKit, PushKit), BLE / IoT devices, Google Maps with background GPS, Apple Pay and Google Pay.',
+      icon: Icons.memory_rounded,
+      color: AppColors.pink,
+      bullets: ['Platform channels in Kotlin & Swift', 'Foreground services, push-driven call UI', 'Real-time device streaming'],
+    ),
+    Service(
+      title: 'App rescue & release engineering',
+      description:
+          'Inherited codebase, release-only crash or a store rejection? I profile, fix and ship it.',
+      icon: Icons.build_rounded,
+      color: AppColors.warning,
+      bullets: ['R8 / ProGuard, signing & provisioning', 'Shorebird OTA, flavors, performance profiling', 'DevTools-driven jank and memory fixes'],
+    ),
+  ];
+
+  // TODO: replace with real quotes (name, role, company) before deploying.
+  // Cards marked `placeholder: true` are hidden in release builds until then.
+  static const List<Testimonial> testimonials = [
+    Testimonial(
+      placeholder: true,
+      quote:
+          'Rupesh took our Odoo CRM app from a rough spec to both stores, including the native calling we thought would need a second developer.',
+      name: 'Client name',
+      role: 'Founder',
+      company: 'Company',
+    ),
+    Testimonial(
+      placeholder: true,
+      quote:
+          'Clear architecture notes, weekly demos and a release that just worked. The BLE streaming he built is still running untouched.',
+      name: 'Client name',
+      role: 'Product lead',
+      company: 'Company',
+    ),
+    Testimonial(
+      placeholder: true,
+      quote: 'He inherited a crashing release build, found the R8 issue in a day and fixed it with keep rules instead of guesswork.',
+      name: 'Colleague name',
+      role: 'Engineering manager',
+      company: 'Company',
+    ),
+  ];
+
+  /// Stores and registries where the work is live; counts derive from [projects].
+  static List<PublishedChannel> get publishedWork {
+    final play = projects.where((p) => p.playStoreUrl != null).length;
+    final appStore = projects.where((p) => p.appStoreUrl != null).length;
+    final odoo = projects.where((p) => p.odooUrl != null).length;
+    return [
+      PublishedChannel(
+        label: 'Google Play',
+        detail: '$play apps live',
+        color: AppColors.success,
+        asset: 'assets/images/play_store.png',
+        projectFilter: 'On Stores',
+      ),
+      PublishedChannel(
+        label: 'App Store',
+        detail: '$appStore apps live',
+        color: AppColors.secondary,
+        asset: 'assets/images/app_store.png',
+        projectFilter: 'On Stores',
+      ),
+      PublishedChannel(
+        label: 'Odoo Apps Store',
+        detail: '$odoo published apps',
+        color: AppColors.pink,
+        icon: Icons.storefront_rounded,
+        projectFilter: 'Odoo Store',
+      ),
+      PublishedChannel(
+        label: 'pub.dev',
+        detail: 'json_form_engine · 150 points',
+        color: AppColors.accent,
+        icon: FontAwesomeIcons.dartLang.data,
+        url: pubDev,
+      ),
+    ];
+  }
 
   static const List<Education> education = [
     Education(

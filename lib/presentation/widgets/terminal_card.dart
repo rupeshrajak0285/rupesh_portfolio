@@ -34,7 +34,7 @@ class TerminalCard extends StatelessWidget {
         children: [
           Container(
             height: 38,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: const BoxDecoration(color: Color(0xFF111830), border: Border(bottom: BorderSide(color: AppColors.border))),
             child: Row(
               children: [
@@ -47,7 +47,7 @@ class TerminalCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -2,11 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
+import 'presentation/pages/admin_page.dart';
 import 'presentation/pages/home_page.dart';
 import 'presentation/providers/nav_provider.dart';
 
 class PortfolioApp extends StatelessWidget {
   const PortfolioApp({super.key});
+
+  static Route<void> _route(RouteSettings settings) {
+    final path = (settings.name ?? '/').split('?').first.replaceAll(RegExp(r'/+$'), '');
+    final isAdmin = path == '/admin';
+    return PageRouteBuilder(
+      settings: settings,
+      pageBuilder: (_, __, ___) => isAdmin ? const AdminPage() : const HomePage(),
+      transitionDuration: Duration.zero,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +28,11 @@ class PortfolioApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
         scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
-        home: const HomePage(),
+        // `/admin` is the private stats page; every other path is the one-page site.
+        onGenerateRoute: _route,
+        // Build only the requested page: the default would stack "/" under
+        // "/admin", laying out the whole home page behind the dashboard.
+        onGenerateInitialRoutes: (name) => [_route(RouteSettings(name: name))],
       ),
     );
   }

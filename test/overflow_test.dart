@@ -10,7 +10,9 @@ import 'package:rupesh_portfolio/presentation/sections/experience_section.dart';
 import 'package:rupesh_portfolio/presentation/sections/footer_section.dart';
 import 'package:rupesh_portfolio/presentation/sections/hero_section.dart';
 import 'package:rupesh_portfolio/presentation/sections/projects_section.dart';
+import 'package:rupesh_portfolio/presentation/sections/services_section.dart';
 import 'package:rupesh_portfolio/presentation/sections/skills_section.dart';
+import 'package:rupesh_portfolio/presentation/widgets/published_strip.dart';
 import 'package:rupesh_portfolio/presentation/widgets/tech_marquee.dart';
 
 void main() {
@@ -21,6 +23,8 @@ void main() {
     'skills': () => SkillsSection(sectionKey: GlobalKey()),
     'experience': () => ExperienceSection(sectionKey: GlobalKey()),
     'projects': () => ProjectsSection(sectionKey: GlobalKey()),
+    'services': () => ServicesSection(sectionKey: GlobalKey()),
+    'published': () => const PublishedStrip(),
     'education': () => EducationSection(sectionKey: GlobalKey()),
     'contact': () => ContactSection(sectionKey: GlobalKey()),
     'footer': () => const FooterSection(),

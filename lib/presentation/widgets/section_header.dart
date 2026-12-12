@@ -30,7 +30,7 @@ class SectionHeader extends StatelessWidget {
         crossAxisAlignment: align,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: AppColors.primary.withValues(alpha: .35)),
@@ -41,7 +41,7 @@ class SectionHeader extends StatelessWidget {
               style: GoogleFonts.jetBrainsMono(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           GradientText(
             title,
             textAlign: textAlign,
@@ -49,7 +49,7 @@ class SectionHeader extends StatelessWidget {
             style: Theme.of(context).textTheme.displayMedium!.copyWith(fontSize: isMobile ? 34 : 46),
           ),
           if (subtitle != null) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
               child: Text(subtitle!, textAlign: textAlign, style: Theme.of(context).textTheme.bodyLarge),

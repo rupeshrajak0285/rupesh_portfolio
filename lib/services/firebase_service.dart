@@ -38,29 +38,29 @@ class FirebaseService {
     } catch (_) {}
   }
 
-  /// Persists a contact-form submission in the `messages` collection.
-  /// Returns `true` on success, `false` when Firebase is unavailable.
-  Future<bool> sendMessage({
-    required String name,
-    required String email,
-    required String subject,
-    required String message,
-  }) async {
+  /// Stores a contact-form submission in `messages` (backup copy of the
+  /// e-mail alert). Adds the server timestamp; returns false when offline or
+  /// when the security rules reject the document.
+  Future<bool> saveMessage(Map<String, Object?> data) async {
     if (!_ready) return false;
     try {
       await FirebaseFirestore.instance.collection('messages').add({
-        'name': name.trim(),
-        'email': email.trim(),
-        'subject': subject.trim(),
-        'message': message.trim(),
+        ...data,
         'createdAt': FieldValue.serverTimestamp(),
-        'userAgent': kIsWeb ? 'web' : defaultTargetPlatform.name,
       });
-      await logEvent('contact_submitted');
       return true;
     } catch (e) {
-      debugPrint('[Firebase] sendMessage failed: $e');
+      debugPrint('[Firebase] saveMessage failed: $e');
       return false;
     }
+  }
+
+  /// Reads the daily counter documents for the given ids (`2026-12-12`, …),
+  /// in the same order; missing days come back as `null`.
+  Future<List<Map<String, dynamic>?>> fetchStats(List<String> dayIds) async {
+    if (!_ready || dayIds.isEmpty) return List.filled(dayIds.length, null);
+    final col = FirebaseFirestore.instance.collection('stats');
+    final snaps = await Future.wait(dayIds.map((d) => col.doc(d).get()));
+    return [for (final s in snaps) s.exists ? s.data() : null];
   }
 }

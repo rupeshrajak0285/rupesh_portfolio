@@ -1,5 +1,9 @@
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../data/portfolio_data.dart';
+import '../../services/firebase_service.dart';
+import '../../services/visitor_stats.dart';
+
 class UrlUtils {
   UrlUtils._();
 
@@ -9,6 +13,13 @@ class UrlUtils {
       // ignore: avoid_print
       print('Could not launch $url');
     }
+  }
+
+  /// Opens the resume and counts the click (Analytics event + daily stat).
+  static Future<void> openResume() {
+    FirebaseService.instance.logEvent('resume_click');
+    VisitorStats.instance.recordResumeClick();
+    return open(PortfolioData.resumeUrl);
   }
 
   static Future<void> email(String address, {String? subject, String? body}) {

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../core/utils/url_utils.dart';
 import '../../data/portfolio_data.dart';
-import '../../services/firebase_service.dart';
+import '../../services/contact_service.dart';
+import '../providers/nav_provider.dart';
 import '../widgets/buttons.dart';
 import '../widgets/glow_blob.dart';
 import '../widgets/hover_card.dart';
@@ -27,13 +29,13 @@ class ContactSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("Let's build something great", style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Text(
             'Whether you need a senior Flutter engineer to own a product end-to-end, untangle a native '
             'integration, or ship to both stores, I would love to hear from you.',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 32),
           _ContactRow(
             icon: FontAwesomeIcons.envelope.data,
             label: 'Email',
@@ -55,7 +57,7 @@ class ContactSection extends StatelessWidget {
           _ContactRow(
             icon: FontAwesomeIcons.locationDot.data,
             label: 'Location',
-            value: '${PortfolioData.location} · Remote friendly',
+            value: '${PortfolioData.location} · Remote-first, IST',
           ),
         ],
       ),
@@ -112,7 +114,7 @@ class _ContactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.only(bottom: 16),
       child: MouseRegion(
         cursor: onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
         child: GestureDetector(
@@ -158,6 +160,9 @@ class _ContactFormState extends State<_ContactForm> {
   final _email = TextEditingController();
   final _subject = TextEditingController();
   final _message = TextEditingController();
+  final _company = TextEditingController();
+  // Honeypot: invisible to people, auto-filled by naive bots.
+  final _website = TextEditingController();
   bool _sending = false;
   bool _sent = false;
 
@@ -167,6 +172,8 @@ class _ContactFormState extends State<_ContactForm> {
     _email.dispose();
     _subject.dispose();
     _message.dispose();
+    _company.dispose();
+    _website.dispose();
     super.dispose();
   }
 
@@ -174,29 +181,68 @@ class _ContactFormState extends State<_ContactForm> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _sending = true);
 
-    final ok = await FirebaseService.instance.sendMessage(
-      name: _name.text,
-      email: _email.text,
-      subject: _subject.text,
-      message: _message.text,
+    final nav = context.read<NavProvider>();
+    final result = await ContactService.instance.submit(
+      Lead(
+        name: _name.text,
+        email: _email.text,
+        subject: _subject.text,
+        message: _message.text,
+        company: _company.text,
+        source: nav.contactSource,
+      ),
+      honeypot: _website.text,
     );
 
     if (!mounted) return;
     setState(() => _sending = false);
 
-    if (ok) {
-      setState(() => _sent = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thanks! Your message has been sent.')),
-      );
-    } else {
-      // Firebase not configured / offline: open the user's mail client instead.
-      await UrlUtils.email(
-        PortfolioData.email,
-        subject: _subject.text.isEmpty ? 'Portfolio enquiry' : _subject.text,
-        body: '${_message.text}\n\n— ${_name.text} (${_email.text})',
-      );
+    switch (result) {
+      case SendResult.sent:
+        setState(() => _sent = true);
+        nav.contactSource = 'contact_form';
+        for (final c in [_name, _email, _subject, _message, _company, _website]) {
+          c.clear();
+        }
+        _toast('Thanks! Your message has been sent.', success: true);
+      case SendResult.throttled:
+        _toast('You just sent a message. Please wait a minute before sending another.');
+      case SendResult.failed:
+        _toast('Could not send right now. Please retry, or e-mail me directly.', retry: true);
+      case SendResult.offline:
+        // Neither EmailJS nor Firebase configured on this build: open the visitor's mail client.
+        await UrlUtils.email(
+          PortfolioData.email,
+          subject: _subject.text.isEmpty ? 'Portfolio enquiry' : _subject.text,
+          body: '${_message.text}\n\n— ${_name.text} (${_email.text})',
+        );
     }
+  }
+
+  void _toast(String text, {bool success = false, bool retry = false}) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(
+                success ? FontAwesomeIcons.circleCheck.data : FontAwesomeIcons.circleExclamation.data,
+                size: 16,
+                color: success ? AppColors.success : Colors.orangeAccent,
+              ),
+              const SizedBox(width: 12),
+              Expanded(child: Text(text)),
+            ],
+          ),
+          duration: Duration(seconds: success ? 4 : 7),
+          action: retry
+              ? SnackBarAction(label: 'Retry', onPressed: _submit)
+              : success
+                  ? null
+                  : SnackBarAction(label: 'Email', onPressed: () => UrlUtils.email(PortfolioData.email)),
+        ),
+      );
   }
 
   @override
@@ -220,33 +266,49 @@ class _ContactFormState extends State<_ContactForm> {
     }
 
     final isMobile = Responsive.isMobile(context);
+    final focus = context.read<NavProvider>().contactNameFocus;
     return HoverCard(
       lift: 0,
-      padding: EdgeInsets.all(isMobile ? 22 : 32),
+      padding: EdgeInsets.all(isMobile ? 24 : 32),
       child: Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (isMobile) ...[
-              _field(_name, 'Your name', validator: _required),
-              const SizedBox(height: 14),
+              _field(_name, 'Your name', validator: _required, focusNode: focus),
+              const SizedBox(height: 16),
               _field(_email, 'Email address', validator: _emailValidator, keyboard: TextInputType.emailAddress),
             ] else
               Row(
                 children: [
-                  Expanded(child: _field(_name, 'Your name', validator: _required)),
-                  const SizedBox(width: 14),
+                  Expanded(child: _field(_name, 'Your name', validator: _required, focusNode: focus)),
+                  const SizedBox(width: 16),
                   Expanded(
                     child: _field(_email, 'Email address', validator: _emailValidator, keyboard: TextInputType.emailAddress),
                   ),
                 ],
               ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             _field(_subject, 'Subject', validator: _required),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
+            _field(_company, 'Company / project (optional)'),
+            // Honeypot: zero-size and excluded from the tab order and a11y tree.
+            ExcludeSemantics(
+              child: SizedBox(
+                height: 0,
+                width: 0,
+                child: TextField(
+                  controller: _website,
+                  autofillHints: const [AutofillHints.url],
+                  decoration: const InputDecoration(hintText: 'Website'),
+                  canRequestFocus: false,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             _field(_message, 'Tell me about your project…', validator: _required, maxLines: 6),
-            const SizedBox(height: 22),
+            const SizedBox(height: 24),
             Align(
               alignment: Alignment.centerRight,
               child: PrimaryButton(
@@ -268,9 +330,11 @@ class _ContactFormState extends State<_ContactForm> {
     String? Function(String?)? validator,
     int maxLines = 1,
     TextInputType? keyboard,
+    FocusNode? focusNode,
   }) {
     return TextFormField(
       controller: c,
+      focusNode: focusNode,
       maxLines: maxLines,
       keyboardType: keyboard,
       validator: validator,

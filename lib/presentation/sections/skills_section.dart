@@ -36,7 +36,7 @@ class SkillsSection extends StatelessWidget {
           const SizedBox(height: 56),
           LayoutBuilder(
             builder: (context, constraints) {
-              const gap = 20.0;
+              const gap = 16.0;
               final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
               return Wrap(
                 spacing: gap,
@@ -68,7 +68,7 @@ class _SkillCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return HoverCard(
       glow: group.color,
-      padding: const EdgeInsets.all(26),
+      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -84,7 +84,7 @@ class _SkillCard extends StatelessWidget {
                 ),
                 child: Icon(group.icon, size: 18, color: group.color),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Text(
                   group.title,
@@ -93,7 +93,7 @@ class _SkillCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Wrap(
             spacing: 8,
             runSpacing: 8,

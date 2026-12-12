@@ -20,7 +20,8 @@ class PhoneMockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final h = width * 2.05;
-    return Container(
+    return RepaintBoundary(
+      child: Container(
       width: width,
       height: h,
       decoration: BoxDecoration(
@@ -40,6 +41,7 @@ class PhoneMockup extends StatelessWidget {
           child: _ScreenCarousel(screens: screens),
         ),
       ),
+    ),
     );
   }
 }

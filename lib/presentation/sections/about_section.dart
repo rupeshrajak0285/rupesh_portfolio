@@ -44,33 +44,33 @@ class AboutSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(flex: 4, child: photo),
-                  const SizedBox(width: 20),
+                  const SizedBox(width: 16),
                   Expanded(flex: 8, child: bio),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(flex: 4, child: stats),
-                  const SizedBox(width: 20),
+                  const SizedBox(width: 16),
                   Expanded(flex: 5, child: terminal),
-                  const SizedBox(width: 20),
+                  const SizedBox(width: 16),
                   Expanded(flex: 4, child: highlights),
                 ],
               ),
             ),
           ] else ...[
             photo,
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             bio,
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             stats,
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             terminal,
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             highlights,
           ],
         ],
@@ -132,22 +132,22 @@ class _BioTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return HoverCard(
-      padding: const EdgeInsets.all(30),
+      padding: const EdgeInsets.all(32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text('Why choose me', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           for (final w in PortfolioData.whyChooseMe) _Point(icon: FontAwesomeIcons.circleCheck.data, text: w, color: AppColors.accent),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Text('Experience at a glance', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           for (final e in PortfolioData.experienceSummary) _Point(icon: FontAwesomeIcons.briefcase.data, text: e, color: AppColors.primary),
-          const SizedBox(height: 18),
+          const SizedBox(height: 16),
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               _InfoRow(icon: FontAwesomeIcons.locationDot.data, text: PortfolioData.location),
               _InfoRow(icon: FontAwesomeIcons.envelope.data, text: PortfolioData.email),
@@ -190,7 +190,7 @@ class _StatsTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return HoverCard(
       glow: AppColors.accent,
-      padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       child: Table(
         children: [
           for (var i = 0; i < PortfolioData.stats.length; i += 2)
@@ -198,7 +198,7 @@ class _StatsTile extends StatelessWidget {
               children: [
                 for (var j = i; j < i + 2; j++)
                   Padding(
-                    padding: EdgeInsets.symmetric(vertical: isMobile ? 14 : 18),
+                    padding: EdgeInsets.symmetric(vertical: isMobile ? 16 : 16),
                     child: j < PortfolioData.stats.length
                         ? AnimatedCounter(value: PortfolioData.stats[j].value, suffix: PortfolioData.stats[j].suffix, label: PortfolioData.stats[j].label)
                         : const SizedBox.shrink(),
