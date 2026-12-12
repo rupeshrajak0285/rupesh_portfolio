@@ -21,7 +21,7 @@ if [[ -z "${EMAILJS_PUBLIC_KEY:-}" ]]; then
   echo "warning: EMAILJS_* not set; the contact form will fall back to Firestore / mailto only" >&2
 fi
 
-flutter build web --release --base-href /rupesh_portfolio/ -o build/pages "${defines[@]}"
+flutter build web --release --base-href /rupesh_portfolio/ -o build/pages ${defines[@]+"${defines[@]}"}
 touch build/pages/.nojekyll
 # GitHub Pages has no SPA rewrite: serving index.html as the 404 page keeps
 # deep links such as /rupesh_portfolio/admin working.
