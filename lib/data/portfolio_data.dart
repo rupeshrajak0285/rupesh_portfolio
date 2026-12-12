@@ -176,10 +176,13 @@ class PortfolioData {
     Experience(
       role: 'Senior Flutter Developer',
       company: 'Pragmatic Techsoft Pvt. Ltd. (Pragtech)',
+      logo: 'assets/images/pragtech.png',
       companyUrl: 'https://www.pragtech.co.in',
+      tagline: 'Odoo ERP services and custom software, Pune',
       period: 'Jun 2026 – Present',
-      location: 'India',
+      location: 'Pune, India',
       isCurrent: true,
+      products: ['Chivalry CRM', 'Healthcare Management', 'Fleet Management', 'LeadTracker Pro', 'Apartment Maintenance', 'Fitness Tracker', 'Delivery Driver App', 'ACGS Webshop'],
       tech: ['Flutter', 'Odoo 18 / 19 / 20', 'Provider', 'BLoC', 'Dio', 'Twilio Voice', 'CallKit', 'PushKit', 'FCM', 'JSON-RPC', 'Python'],
       highlights: [
         'Lead end-to-end development of 10+ enterprise Flutter apps (Android, iOS) integrated with Odoo ERP for CRM, Helpdesk, Fleet, Attendance, Driver and Task Management, from requirement analysis and architecture through store release.',
@@ -196,8 +199,11 @@ class PortfolioData {
       role: 'Flutter Developer',
       company: 'Vardhan SK Health Care Pvt. Ltd. (Vizzhy Inc)',
       logo: 'assets/images/vizzhy_inc.png',
+      companyUrl: 'https://www.vizzhy.com',
+      tagline: 'HealthTech: connected wellness devices and coaching',
       period: 'Nov 2025 – May 2026',
       location: 'India',
+      products: ['Vizzhy Health & Wellness'],
       tech: ['Flutter', 'IoT / BLE', 'Azure SDK', 'Method Channels', 'Shorebird', 'Build Flavors'],
       highlights: [
         'Owned end-to-end development of the Vizzhy Health & Wellness app: Flutter UI, REST APIs, native device connectivity, testing and Android / iOS releases (live on Google Play and the App Store).',
@@ -210,8 +216,10 @@ class PortfolioData {
       role: 'Software Engineer (Flutter)',
       company: 'LOGIMONK Technologies',
       logo: 'assets/images/logimonk.png',
+      tagline: 'Software services for FinTech, EdTech and enterprise clients',
       period: 'Nov 2022 – Aug 2025',
       location: 'India',
+      products: ['OctaveHI', 'Aspirant League', 'PIMS HQ'],
       tech: ['Flutter', 'Flutter Web', 'Firebase', 'MVVM', 'REST', 'WebSocket', 'Play Store', 'App Store'],
       highlights: [
         'Developed and maintained production apps across Android, iOS and Web, including OctaveHI (FinTech), Aspirant League (EdTech) and PIMS HQ (Enterprise).',

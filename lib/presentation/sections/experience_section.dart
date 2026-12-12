@@ -27,7 +27,7 @@ class ExperienceSection extends StatelessWidget {
           const SectionHeader(
             eyebrow: 'experience',
             title: 'Professional journey',
-            subtitle: 'Three and a half years of shipping production apps across CRM, healthcare, fintech and EdTech.',
+            subtitle: 'Four-plus years of shipping production apps across Odoo ERP, CRM, healthcare, fintech and EdTech.',
           ),
           const SizedBox(height: 56),
           for (var i = 0; i < PortfolioData.experiences.length; i++)
@@ -68,12 +68,17 @@ class _TimelineItemState extends State<_TimelineItem> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Flex(
+              direction: widget.compact ? Axis.vertical : Axis.horizontal,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _CompanyLogo(logo: e.logo, company: e.company),
-                const SizedBox(width: 16),
-                Expanded(
+                SizedBox(width: widget.compact ? 0 : 16, height: widget.compact ? 14 : 0),
+                // flex 0 in the vertical (compact) layout: the column has
+                // unbounded height there, so the block must size itself.
+                Flexible(
+                  flex: widget.compact ? 0 : 1,
+                  fit: widget.compact ? FlexFit.loose : FlexFit.tight,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -103,11 +108,17 @@ class _TimelineItemState extends State<_TimelineItem> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      if (e.tagline != null) ...[
+                        const SizedBox(height: 2),
+                        Text(e.tagline!, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                      ],
+                      const SizedBox(height: 8),
                       Wrap(
                         spacing: 14,
+                        runSpacing: 6,
                         children: [
                           _Meta(icon: FontAwesomeIcons.calendar.data, text: e.period),
+                          _Meta(icon: FontAwesomeIcons.hourglassHalf.data, text: _durationLabel(e.period)),
                           _Meta(icon: FontAwesomeIcons.locationDot.data, text: e.location),
                         ],
                       ),
@@ -157,10 +168,16 @@ class _TimelineItemState extends State<_TimelineItem> {
                 ),
                 label: Text(_expanded ? 'Show less' : 'Show ${e.highlights.length - 3} more'),
               ),
+            if (e.products.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _LabelledChips(
+                label: 'Shipped',
+                children: [for (final p in e.products) TagChip(p, small: true, color: AppColors.secondary)],
+              ),
+            ],
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            _LabelledChips(
+              label: 'Stack',
               children: [for (final t in e.tech) TagChip(t, small: true, color: AppColors.textSecondary)],
             ),
           ],
@@ -229,17 +246,18 @@ class _CompanyLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 56,
       height: 56,
+      constraints: const BoxConstraints(minWidth: 56, maxWidth: 150),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       clipBehavior: Clip.antiAlias,
-      padding: const EdgeInsets.all(6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       child: logo != null
-          ? Image.asset(logo!, fit: BoxFit.contain)
+          ? Image.asset(logo!, fit: BoxFit.contain, filterQuality: FilterQuality.medium)
           : Center(
               child: Text(
                 company.substring(0, 1),
@@ -266,4 +284,55 @@ class _Meta extends StatelessWidget {
       ],
     );
   }
+}
+
+class _LabelledChips extends StatelessWidget {
+  const _LabelledChips({required this.label, required this.children});
+  final String label;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 5, right: 10),
+          child: Text(
+            label.toUpperCase(),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2),
+          ),
+        ),
+        Expanded(child: Wrap(spacing: 8, runSpacing: 8, children: children)),
+      ],
+    );
+  }
+}
+
+const _months = {'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6, 'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12};
+
+/// Turns a period like `Jun 2026 – Present` into `7 mos` / `2 yrs 10 mos`
+/// (inclusive of both months, the way LinkedIn counts). Falls back to an
+/// empty string when the period cannot be parsed.
+String _durationLabel(String period) {
+  final parts = period.split(RegExp(r'\s*[–—-]\s*'));
+  if (parts.length != 2) return '';
+  (int, int)? parse(String s) {
+    final m = RegExp(r'([A-Za-z]{3})[a-z]*\s+(\d{4})').firstMatch(s.trim());
+    if (m == null) return null;
+    final mo = _months[m.group(1)!.toLowerCase()];
+    if (mo == null) return null;
+    return (int.parse(m.group(2)!), mo);
+  }
+  final start = parse(parts[0]);
+  final now = DateTime.now();
+  final end = parts[1].toLowerCase().contains('present') ? (now.year, now.month) : parse(parts[1]);
+  if (start == null || end == null) return '';
+  final total = (end.$1 - start.$1) * 12 + (end.$2 - start.$2) + 1;
+  if (total <= 0) return '';
+  final y = total ~/ 12, m = total % 12;
+  final out = <String>[];
+  if (y > 0) out.add('$y ${y == 1 ? 'yr' : 'yrs'}');
+  if (m > 0) out.add('$m ${m == 1 ? 'mo' : 'mos'}');
+  return out.join(' ');
 }

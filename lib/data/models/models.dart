@@ -30,6 +30,8 @@ class Experience {
     required this.tech,
     this.logo,
     this.companyUrl,
+    this.tagline,
+    this.products = const [],
     this.isCurrent = false,
   });
   final String role;
@@ -40,6 +42,10 @@ class Experience {
   final List<String> tech;
   final String? logo;
   final String? companyUrl;
+  /// One line on what the company does (shown under its name).
+  final String? tagline;
+  /// Apps / products shipped in this role (shown as chips).
+  final List<String> products;
   final bool isCurrent;
 }
 
@@ -68,6 +74,9 @@ class Project {
     this.videoUrl,
     this.videoTitle,
     this.featured = false,
+    this.problem,
+    this.solution,
+    this.impact,
   });
   final String title;
   final String category;
@@ -90,6 +99,13 @@ class Project {
   final String? videoUrl;
   final String? videoTitle;
   final bool featured;
+
+  /// Case-study trio shown in the detail dialog (all three optional).
+  final String? problem;
+  final String? solution;
+  final String? impact;
+
+  bool get hasCaseStudy => problem != null && solution != null && impact != null;
 
   bool get hasScreens => screenshots.isNotEmpty;
 
@@ -135,4 +151,61 @@ class Stat {
   final double value;
   final String suffix;
   final String label;
+}
+
+/// A service offered on the "Hire me" section.
+class Service {
+  const Service({
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.color,
+    required this.bullets,
+  });
+  final String title;
+  final String description;
+  final IconData icon;
+  final Color color;
+  final List<String> bullets;
+}
+
+/// A quote from a client or colleague.
+class Testimonial {
+  const Testimonial({
+    required this.quote,
+    required this.name,
+    required this.role,
+    this.company,
+    this.avatar,
+    this.placeholder = false,
+  });
+  final String quote;
+  final String name;
+  final String role;
+  final String? company;
+  final String? avatar;
+
+  /// True for sample cards that still need a real quote.
+  final bool placeholder;
+}
+
+/// A store or registry where work is published (hero "Published on" strip).
+class PublishedChannel {
+  const PublishedChannel({
+    required this.label,
+    required this.detail,
+    required this.color,
+    this.asset,
+    this.icon,
+    this.url,
+    this.projectFilter,
+  });
+  final String label;
+  final String detail;
+  final Color color;
+  final String? asset;
+  final IconData? icon;
+  /// External link; when null the tile scrolls to Projects with [projectFilter].
+  final String? url;
+  final String? projectFilter;
 }
