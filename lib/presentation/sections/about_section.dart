@@ -96,7 +96,10 @@ class _PhotoTile extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/profile.png', fit: BoxFit.cover, alignment: Alignment.topCenter),
+          // Asset is pre-cropped so the face sits at the horizontal centre; the
+          // slight upward bias keeps the face in view when the tile is wide
+          // and short (mobile / tablet) instead of tall (desktop).
+          Image.asset('assets/images/profile.png', fit: BoxFit.cover, alignment: const Alignment(0, -0.35)),
           const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
