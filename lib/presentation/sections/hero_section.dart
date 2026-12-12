@@ -20,7 +20,7 @@ import '../widgets/tech_marquee.dart';
 
 const _heroCode = '''class RupeshRajak extends SeniorFlutterDeveloper {
   @override
-  final experience = Duration(days: 365 * 3.5);
+  final experience = Duration(days: 365 * 4);
 
   @override
   List<Platform> get targets => [
@@ -40,7 +40,7 @@ const _heroCode = '''class RupeshRajak extends SeniorFlutterDeveloper {
 }''';
 
 const _heroCodeMobile = '''class RupeshRajak extends FlutterDev {
-  final experience = 3.5.years;
+  final experience = 4.years;
   final targets = [android, ios, web];
 
   @override

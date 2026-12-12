@@ -40,11 +40,12 @@ flutter:
     - assets/images/screens/fastpeer_ai/
     - assets/images/screens/fastpeer_business/
     - assets/images/screens/fitness/
+    - assets/images/screens/fleet/
     - assets/images/screens/healthcare/
     - assets/images/screens/leadtracker/
     - assets/images/screens/octavehi/
     - assets/images/screens/room_radar/
-    - assets/images/screens/societydesk/
+    - assets/images/screens/apartment/
     - assets/images/screens/spa_salon/
     - assets/images/screens/tours/
     - assets/images/screens/vizzhy/
