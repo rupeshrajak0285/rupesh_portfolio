@@ -378,7 +378,7 @@ class PortfolioData {
       category: 'EdTech',
       tagline: 'Competitive-exam prep as live multiplayer gameplay.',
       description:
-          'EdTech app that makes competitive-exam practice competitive: students join live rounds over WebSocket, answer against the clock through a timed exam engine, and review analytics dashboards afterwards. Firebase Auth for sign-in and FCM for round alerts. Built at LOGIMONK and published on Google Play.',
+          'EdTech app that makes competitive-exam practice competitive: students join live rounds over WebSocket, answer against the clock through a timed exam engine, and review analytics dashboards afterwards. Firebase Auth for sign-in and FCM for round alerts. Built at LOGIMONK and published on Google Play and the App Store.',
       features: [
         'WebSocket real-time multiplayer rounds',
         'Timed exam engine',
@@ -386,11 +386,12 @@ class PortfolioData {
         'Firebase Auth & FCM',
       ],
       tech: ['Flutter', 'WebSocket', 'Firebase Auth', 'FCM', 'Analytics'],
-      platforms: [ProjectPlatform.android],
+      platforms: [ProjectPlatform.android, ProjectPlatform.ios],
       accent: AppColors.primary,
       icon: 'assets/images/screens/aspirant_league/icon.png',
       screenshots: ['assets/images/screens/aspirant_league/s2.png', 'assets/images/screens/aspirant_league/s3.png', 'assets/images/screens/aspirant_league/s4.png', 'assets/images/screens/aspirant_league/s5.png', 'assets/images/screens/aspirant_league/s6.png'],
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.aspirantleague.app',
+      appStoreUrl: 'https://apps.apple.com/in/app/aspirant-league/id6838343091',
     ),
     Project(
       title: 'PIMS HQ',
