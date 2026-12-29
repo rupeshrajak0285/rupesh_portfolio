@@ -2,32 +2,34 @@ import 'package:flutter/material.dart';
 
 import '../../services/visitor_stats.dart';
 
-enum NavSection { home, about, skills, experience, projects, services, education, contact }
+/// In page order: the active section is the last one scrolled past.
+enum NavSection { home, projects, experience, skills, services, engineering, about, contact }
 
 extension NavSectionLabel on NavSection {
   String get label {
     switch (this) {
       case NavSection.home:
         return 'Home';
+      case NavSection.projects:
+        return 'Work';
+      case NavSection.services:
+        return 'Services';
       case NavSection.about:
         return 'About';
+      case NavSection.engineering:
+        return 'Engineering';
       case NavSection.skills:
         return 'Skills';
       case NavSection.experience:
         return 'Experience';
-      case NavSection.projects:
-        return 'Projects';
-      case NavSection.services:
-        return 'Hire Me';
-      case NavSection.education:
-        return 'Education';
       case NavSection.contact:
         return 'Contact';
     }
   }
 
-  /// Sections that fit the desktop nav bar when horizontal space is tight.
-  bool get essential => this != NavSection.education;
+  /// Sections in the desktop nav bar; the rest are in the menu and the search.
+  bool inBar({required bool compact}) =>
+      this != NavSection.home && !(compact && (this == NavSection.engineering || this == NavSection.skills));
 }
 
 /// Holds section keys, tracks the active section and drives smooth scrolling.

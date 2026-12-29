@@ -22,22 +22,14 @@ class PrimaryButton extends StatelessWidget {
       onTap: loading ? null : onPressed,
       semanticLabel: label,
       ringColor: AppColors.secondary,
+      ringRadius: 999,
       builder: (context, s) => AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOut,
-        transform: Matrix4.diagonal3Values(s.hovered ? 1.03 : 1, s.hovered ? 1.03 : 1, 1),
-        transformAlignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
         decoration: BoxDecoration(
-          gradient: AppColors.primaryGradient,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: s.highlighted ? .55 : .3),
-              blurRadius: s.highlighted ? 32 : 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
+          color: s.highlighted ? AppColors.secondary : AppColors.primary,
+          borderRadius: BorderRadius.circular(999),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -46,16 +38,16 @@ class PrimaryButton extends StatelessWidget {
               const SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onPrimary),
               )
             else if (icon != null)
-              Icon(icon, size: 18, color: Colors.white),
+              Icon(icon, size: 17, color: AppColors.onPrimary),
             if (icon != null || loading) const SizedBox(width: 10),
             Flexible(
               child: Text(
                 label,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
+                style: const TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w700, fontSize: 15),
               ),
             ),
           ],
@@ -81,12 +73,13 @@ class OutlineButton extends StatelessWidget {
     return Pressable(
       onTap: onPressed,
       semanticLabel: label,
+      ringRadius: 999,
       builder: (context, s) => AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
         decoration: BoxDecoration(
           color: s.highlighted ? Colors.white.withValues(alpha: .06) : Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: s.highlighted ? AppColors.secondary : AppColors.borderStrong,
             width: 1.2,
@@ -138,17 +131,13 @@ class SocialIconButton extends StatelessWidget {
           duration: const Duration(milliseconds: 220),
           width: size,
           height: size,
-          transform: Matrix4.translationValues(0, s.hovered ? -4 : 0, 0),
+          transform: Matrix4.translationValues(0, s.hovered ? -2 : 0, 0),
           decoration: BoxDecoration(
             color: s.highlighted ? AppColors.primary : AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: s.highlighted ? AppColors.primary : AppColors.border),
-            boxShadow: [
-              if (s.highlighted)
-                BoxShadow(color: AppColors.primary.withValues(alpha: .4), blurRadius: 20, offset: const Offset(0, 8)),
-            ],
           ),
-          child: Icon(icon, size: size * .42, color: s.highlighted ? Colors.white : AppColors.textSecondary),
+          child: Icon(icon, size: size * .42, color: s.highlighted ? AppColors.onPrimary : AppColors.textPrimary),
         ),
       ),
     );

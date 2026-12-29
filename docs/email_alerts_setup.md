@@ -10,40 +10,20 @@ What the code does today (option **B**, no backend, no Blaze plan):
 | Contact / hire-me form → e-mail alert | `lib/services/emailjs_service.dart`, `contact_service.dart` | EmailJS account (free: 200 mails/month) |
 | Backup copy of every lead | Firestore `messages/{id}` via `firebase_service.dart` | Firebase project + Firestore |
 | Visitor counter (views, uniques, referrers, sections, resume clicks, leads) | `lib/services/visitor_stats.dart` → Firestore `stats/{yyyy-mm-dd}` | Firebase project + Firestore |
-| Private dashboard | `/admin` → `lib/presentation/pages/admin_page.dart` | `ADMIN_PASSPHRASE` dart-define |
+| Private dashboard | `/admin` → `lib/presentation/pages/admin_page.dart` | Google sign-in enabled (§1) |
 | Weekly / daily report **by e-mail** | `functions/` (written, not deployed) | Blaze plan — see §6 |
 
-Nothing secret is committed. EmailJS ids and the admin passphrase are passed with `--dart-define` at build time; `deploy_pages.sh` reads them from a git-ignored `.env.local`.
+Nothing secret is committed. EmailJS ids are passed with `--dart-define` at build time; `deploy_pages.sh` reads them from a git-ignored `.env.local`.
 
 ---
 
-## 1. Firebase project (one time, ~10 min)
+## 1. Firebase project
 
-The code expects project id **`rupeshflutter`** (`lib/services/firebase_options.dart`, `.firebaserc`). That project does not exist in the `rupesh.rajak@pragtech.co.in` account; either it lives in another Google account or it must be created.
+Project **`rupeshflutter-1d43a`** (owner: the portfolio owner's personal Google account, free Spark plan). Firestore is in `asia-south1`; the web app is registered and its config is in `lib/services/firebase_options.dart` (`projectId` and `apiKey` are repeated in `web/cv/index.html`; a test checks they match).
 
-1. https://console.firebase.google.com → **Add project** → name `rupeshflutter` (if the id is taken, pick another and update `projectId` in `firebase_options.dart` and `.firebaserc`). Google Analytics: **enable** (the site already logs events).
-2. Project → **Build → Firestore Database → Create database** → *Start in production mode* → location `asia-south1 (Mumbai)`.
-3. Project settings (gear) → **Your apps → Web (</>)** → nickname `portfolio-web`, tick *Also set up Firebase Hosting* only if you want it (GitHub Pages is the current host) → **Register**.
-4. Copy the `firebaseConfig` values into `lib/services/firebase_options.dart`:
-
-   | console key | Dart field |
-   |---|---|
-   | `apiKey` | `apiKey` |
-   | `appId` | `appId` |
-   | `messagingSenderId` | `messagingSenderId` |
-   | `measurementId` | `measurementId` |
-
-   (or run `dart pub global activate flutterfire_cli && flutterfire configure --project=<id> --platforms=web` and move the generated file to `lib/services/firebase_options.dart`.) These web keys are *not* secrets; committing them is fine. The security comes from the rules below.
-5. Deploy the Firestore rules from this repo:
-
-   ```bash
-   firebase login            # the account that owns the project
-   firebase use <project-id>
-   firebase deploy --only firestore:rules
-   ```
-
-   The rules (`firestore.rules`) allow: **create-only** on `messages` with field/size validation; **create/update** on `stats/<day>` where each top-level counter may grow by exactly 1 per write; **read** on `stats` (aggregate numbers only, for `/admin`); nothing else.
-6. Optional: Firestore → **Rules → Playground** → simulate `create` on `/messages/x` with the fields `name, email, subject, message, createdAt (request.time)` to confirm "Allowed".
+* After changing `firestore.rules`: `firebase deploy --only firestore`
+* `/admin` needs **Authentication → Sign-in method → Google → Enable** and `rupeshrajak0285.github.io` under **Authentication → Settings → Authorized domains**.
+* The account allowed to read data is set in `isOwner()` in `firestore.rules`.
 
 ## 2. EmailJS (one time, ~10 min)
 
@@ -90,7 +70,6 @@ Create `.env.local` in the repo root (git-ignored):
 EMAILJS_SERVICE_ID=service_xxxxxxx
 EMAILJS_TEMPLATE_ID=template_xxxxxxx
 EMAILJS_PUBLIC_KEY=XXXXXXXXXXXXXXXXX
-ADMIN_PASSPHRASE=a-long-phrase-only-you-know
 ```
 
 Then deploy as before:
@@ -105,7 +84,7 @@ The script turns each variable into `--dart-define=…`, and copies `index.html`
 flutter run -d chrome --dart-define-from-file=.env.local   # or the individual --dart-define flags
 ```
 
-Without the EmailJS variables the form still stores leads in Firestore (if configured) and otherwise opens the visitor's mail client; the admin route shows "not enabled" without `ADMIN_PASSPHRASE`.
+Without the EmailJS variables the form still stores leads in Firestore (if configured) and otherwise opens the visitor's mail client.
 
 ## 4. Form behaviour (what to expect)
 
@@ -117,8 +96,34 @@ Without the EmailJS variables the form still stores leads in Firestore (if confi
 ## 5. Visitor stats
 
 * `stats/<yyyy-mm-dd>` (IST days): `views`, `uniques` (localStorage flag per day, no cookies/fingerprinting), `referrers{host:n}`, `sections{name:n}` (once per session per section), `resumeClicks`, `contactSubmissions`.
-* Dashboard: **https://rupeshrajak0285.github.io/rupesh_portfolio/admin** → passphrase → 7/30-day tiles with delta vs previous period, daily bar chart, top referrers, sections viewed.
+* Dashboard: **https://rupeshrajak0285.github.io/rupesh_portfolio/admin** → Google sign-in → 7/30-day tiles with delta vs previous period, daily bar chart, top referrers, sections viewed.
 * Analytics (GA4) events are still logged: `portfolio_open`, `resume_click`, `hire_cta`, `contact_submitted`, `contact_email_failed`, `project_open`, `video_open` — see Firebase console → Analytics → Events (24 h delay).
+
+## 5b. Company links (which company opened the resume)
+
+* On `/admin` → *Company links*: type a company name → **Copy resume link** (`…/cv/?c=tcs-4f9k2q`, counts and opens the PDF) or **Copy portfolio link** (`…/?c=tcs-4f9k2q`).
+* Counts are in Firestore `links/<code>`: `resumeOpens`, `portfolioViews`, `days{date:n}`. Only the owner can create, list or remove links.
+* *Recent visits* (`visits/<id>`) lists each portfolio or resume open live: time, device, browser time zone, referrer and the company link used. No IP, name or e-mail is stored. A forwarded link counts for the same company, and some mail scanners may add a false open.
+* A browser where `/admin` was opened by the owner is not counted.
+
+## 5c. Alerts for new visits and messages (Apps Script, free)
+
+`notifier/Code.gs` runs in the owner's Google account every 5 minutes and reads Firestore directly, so no key is in the public site.
+
+1. https://script.google.com (owner's account) → New project → paste `Code.gs`; Project Settings → *Show appsscript.json* → paste `appsscript.json`.
+2. Run `setup` once and allow access. Form messages and visits now arrive by e-mail. `stop` turns it off.
+3. WhatsApp, official Cloud API (test number, no payment card):
+   1. https://developers.facebook.com/apps → **Create App** → *Connect with customers through WhatsApp*.
+   2. **API Setup**: add the receiving number under **To**, verify the code sent to it, send the sample message. Copy the **Phone number ID**.
+   3. WhatsApp Manager → **Message templates** → create `portfolio_alert`, category *Utility*, language *English*, body `New activity on your portfolio: {{1}}. Open your admin page for details.` Wait for approval.
+   4. Business Settings → **System users** → add one, assign the app and the WhatsApp account, **Generate token** with `whatsapp_business_messaging`. A 60-day token must be renewed; until then alerts fall back to e-mail.
+   5. Apps Script → Project Settings → *Script properties*: `WHATSAPP_PHONE` (`+91…`), `META_PHONE_ID`, `META_TOKEN`. Run `testWhatsApp`.
+
+   Alternative when it has free slots: [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/), with `WHATSAPP_PHONE` and `WHATSAPP_APIKEY`.
+
+   Visits then go to WhatsApp. Form messages still come by e-mail; WhatsApp only says that one arrived.
+
+Tests: `node --test notifier/Code.test.js`
 
 ## 6. Later: e-mailed weekly report (needs Blaze)
 
@@ -136,17 +141,16 @@ The scheduled report and a server-side lead alert are already written in `functi
    ```
 
    Deploys `onLeadCreated` (Firestore trigger → mail, marks `emailed: true`), `weeklyVisitorReport` (Monday 09:00 IST) and `dailyVisitorReport` (09:00 IST, only when `DAILY_REPORT=true`). Region `asia-south1`; change `setGlobalOptions` in `functions/index.js` if your Firestore is elsewhere.
-4. Then you can drop EmailJS (remove the `EMAILJS_*` lines from `.env.local`) and set `allow read: if false` on `stats` in `firestore.rules`, since the report no longer needs client reads.
+4. Then you can drop EmailJS (remove the `EMAILJS_*` lines from `.env.local`).
 
 Alternative to Nodemailer: the official **Trigger Email from Firestore** extension (Extensions → *Trigger Email* → collection `mail`); it needs the same SMTP app password and Blaze.
 
 ## 7. Checklist
 
-- [ ] Firebase project created, Firestore enabled (asia-south1), web app registered
-- [ ] `lib/services/firebase_options.dart` filled, `.firebaserc` project id matches
-- [ ] `firebase deploy --only firestore:rules`
+- [x] Firebase project, Firestore, web app and rules
+- [ ] Google sign-in enabled, GitHub Pages domain authorized
 - [ ] EmailJS service + template + public key, domain whitelist set
-- [ ] `.env.local` with `EMAILJS_*` + `ADMIN_PASSPHRASE`, then `./deploy_pages.sh`
+- [ ] `.env.local` with `EMAILJS_*`, then `./deploy_pages.sh`
 - [ ] Send yourself a test message from the live site; check Gmail (Reply-To) and Firestore `messages`
-- [ ] Open `/admin` → passphrase → numbers appear after the first visits
+- [ ] Open `/admin` → Google sign-in → numbers appear after the first visits
 - [ ] (later) Blaze + `firebase deploy --only functions` for e-mailed reports

@@ -4,9 +4,8 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/responsive.dart';
 import '../../data/models/models.dart';
 import '../../data/portfolio_data.dart';
-import '../widgets/glow_blob.dart';
+import '../widgets/equal_grid.dart';
 import '../widgets/hover_card.dart';
-import '../widgets/reveal.dart';
 import '../widgets/section_container.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tag_chip.dart';
@@ -17,42 +16,20 @@ class SkillsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final columns = Responsive.value(context, mobile: 1, tablet: 2, desktop: 3);
-
     return SectionContainer(
       sectionKey: sectionKey,
-      background: Stack(
-        children: [
-          Positioned(top: 100, right: -200, child: GlowBlob(color: AppColors.accent, size: 520, opacity: .14)),
-        ],
-      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionHeader(
-            eyebrow: 'skills',
-            title: 'A full-stack mobile toolkit',
-            subtitle: 'Technologies I use daily to build scalable, high-performance applications.',
+            eyebrow: 'Skills',
+            title: 'Tools I use to build and ship',
+            subtitle: 'From the Flutter layer down to native code, and out to the stores.',
           ),
-          const SizedBox(height: 56),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const gap = 16.0;
-              final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (var i = 0; i < PortfolioData.skillGroups.length; i++)
-                    SizedBox(
-                      width: width,
-                      child: Reveal(
-                        delay: Duration(milliseconds: 80 * (i % columns)),
-                        child: _SkillCard(group: PortfolioData.skillGroups[i]),
-                      ),
-                    ),
-                ],
-              );
-            },
+          const SizedBox(height: 40),
+          EqualGrid(
+            columns: Responsive.value(context, mobile: 1, tablet: 2, desktop: 4),
+            children: [for (final g in PortfolioData.skillGroups) _SkillCard(group: g)],
           ),
         ],
       ),
@@ -67,38 +44,18 @@ class _SkillCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return HoverCard(
-      glow: group.color,
-      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  color: group.color.withValues(alpha: .14),
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(color: group.color.withValues(alpha: .4)),
-                ),
-                child: Icon(group.icon, size: 18, color: group.color),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  group.title,
-                  style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18),
-                ),
-              ),
+              Icon(group.icon, size: 19, color: AppColors.primary),
+              const SizedBox(width: 12),
+              Expanded(child: Text(group.title, style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 18))),
             ],
           ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [for (final s in group.skills) TagChip(s, color: group.color, small: true)],
-          ),
+          const SizedBox(height: 18),
+          Wrap(spacing: 8, runSpacing: 8, children: [for (final s in group.skills) TagChip(s, small: true)]),
         ],
       ),
     );

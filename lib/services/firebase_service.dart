@@ -16,7 +16,13 @@ class FirebaseService {
 
   FirebaseAnalytics? _analytics;
 
-  Future<void> init() async {
+  /// Completes once [init] has finished, successfully or not.
+  Future<void> get ready => _init ?? Future.value();
+  Future<void>? _init;
+
+  Future<void> init() => _init ??= _start();
+
+  Future<void> _start() async {
     if (!DefaultFirebaseOptions.isConfigured) {
       debugPrint('[Firebase] Not configured. Running in offline mode.');
       return;
@@ -25,13 +31,13 @@ class FirebaseService {
       await Firebase.initializeApp(options: DefaultFirebaseOptions.web);
       _analytics = FirebaseAnalytics.instance;
       _ready = true;
-      await logEvent('portfolio_open');
     } catch (e, st) {
       debugPrint('[Firebase] init failed: $e\n$st');
     }
   }
 
   Future<void> logEvent(String name, [Map<String, Object>? params]) async {
+    await ready;
     if (!_ready) return;
     try {
       await _analytics?.logEvent(name: name, parameters: params);
@@ -42,6 +48,7 @@ class FirebaseService {
   /// e-mail alert). Adds the server timestamp; returns false when offline or
   /// when the security rules reject the document.
   Future<bool> saveMessage(Map<String, Object?> data) async {
+    await ready;
     if (!_ready) return false;
     try {
       await FirebaseFirestore.instance.collection('messages').add({
@@ -55,12 +62,27 @@ class FirebaseService {
     }
   }
 
-  /// Reads the daily counter documents for the given ids (`2026-12-12`, …),
-  /// in the same order; missing days come back as `null`.
-  Future<List<Map<String, dynamic>?>> fetchStats(List<String> dayIds) async {
-    if (!_ready || dayIds.isEmpty) return List.filled(dayIds.length, null);
-    final col = FirebaseFirestore.instance.collection('stats');
-    final snaps = await Future.wait(dayIds.map((d) => col.doc(d).get()));
-    return [for (final s in snaps) s.exists ? s.data() : null];
+  /// Adds one open to `links/{code}` (see `CompanyLinks`).
+  Future<void> bumpLink(String code, String field, String day) async {
+    if (!_ready) return;
+    try {
+      await FirebaseFirestore.instance.collection('links').doc(code).update({
+        field: FieldValue.increment(1),
+        'days.$day': FieldValue.increment(1),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (e) {
+      debugPrint('[Links] write failed: $e');
+    }
+  }
+
+  /// Adds one line to the visit log (see `VisitorStats.logVisit`).
+  Future<void> addVisit(Map<String, Object> visit) async {
+    if (!_ready) return;
+    try {
+      await FirebaseFirestore.instance.collection('visits').add({...visit, 'at': FieldValue.serverTimestamp()});
+    } catch (e) {
+      debugPrint('[Visits] write failed: $e');
+    }
   }
 }

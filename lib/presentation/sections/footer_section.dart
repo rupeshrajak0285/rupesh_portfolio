@@ -8,7 +8,7 @@ import '../../core/utils/url_utils.dart';
 import '../../data/portfolio_data.dart';
 import '../providers/nav_provider.dart';
 import '../widgets/buttons.dart';
-import '../widgets/pressable.dart';
+import 'hero_section.dart' show AvailabilityLine;
 
 class FooterSection extends StatelessWidget {
   const FooterSection({super.key});
@@ -16,9 +16,8 @@ class FooterSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nav = context.read<NavProvider>();
-    final isMobile = Responsive.isMobile(context);
     final year = DateTime.now().year;
-    const muted = TextStyle(color: AppColors.textMuted, fontSize: 13);
+    const muted = TextStyle(color: AppColors.textMuted, fontSize: 14);
 
     return Container(
       decoration: const BoxDecoration(
@@ -31,38 +30,25 @@ class FooterSection extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: Responsive.horizontalPadding(context), vertical: 40),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Flex(
-                  direction: isMobile ? Axis.vertical : Axis.horizontal,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 32,
+                  runSpacing: 24,
                   children: [
                     Column(
-                      crossAxisAlignment: isMobile ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(PortfolioData.name, style: Theme.of(context).textTheme.titleLarge),
                         const SizedBox(height: 4),
-                        const Text(PortfolioData.role, style: TextStyle(color: AppColors.textMuted)),
+                        Text(PortfolioData.role, style: Theme.of(context).textTheme.bodyMedium),
                         const SizedBox(height: 8),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle)),
-                            const SizedBox(width: 8),
-                            const Flexible(
-                              child: Text(
-                                PortfolioData.availability,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: AppColors.success, fontSize: 12.5, fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                          ],
-                        ),
+                        const AvailabilityLine(),
                       ],
                     ),
-                    if (!isMobile) const Spacer() else const SizedBox(height: 24),
-                    (isMobile ? (Widget w) => w : (Widget w) => Flexible(flex: 6, child: w))(Wrap(
-                      spacing: 4,
-                      alignment: WrapAlignment.center,
+                    Wrap(
                       children: [
                         for (final s in NavSection.values)
                           TextButton(
@@ -71,13 +57,11 @@ class FooterSection extends StatelessWidget {
                             child: Text(s.label),
                           ),
                       ],
-                    )),
-                    if (!isMobile) const SizedBox(width: 24) else const SizedBox(height: 24),
+                    ),
                     Wrap(
                       spacing: 8,
                       children: [
-                        for (final s in PortfolioData.socials)
-                          SocialIconButton(icon: s.icon, tooltip: s.label, size: 40, onTap: () => UrlUtils.open(s.url)),
+                        for (final s in PortfolioData.socials) SocialIconButton(icon: s.icon, tooltip: s.label, size: 42, onTap: () => UrlUtils.open(s.url)),
                       ],
                     ),
                   ],
@@ -86,7 +70,6 @@ class FooterSection extends StatelessWidget {
                 const Divider(color: AppColors.border, height: 1),
                 const SizedBox(height: 24),
                 Wrap(
-                  alignment: WrapAlignment.center,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   spacing: 6,
                   runSpacing: 6,
@@ -94,49 +77,14 @@ class FooterSection extends StatelessWidget {
                     Text('© $year ${PortfolioData.name}', style: muted),
                     const Text('·', style: muted),
                     const Text('Built with', style: muted),
-                    Icon(FontAwesomeIcons.flutter.data, size: 13, color: AppColors.secondary),
+                    Icon(FontAwesomeIcons.flutter.data, size: 13, color: AppColors.primary),
                     const Text('Flutter Web', style: muted),
-                    const Text('·', style: muted),
-                    _FooterLink(label: 'Source on GitHub', icon: FontAwesomeIcons.github.data, url: PortfolioData.repoUrl),
                   ],
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _FooterLink extends StatelessWidget {
-  const _FooterLink({required this.label, required this.icon, required this.url});
-  final String label;
-  final IconData icon;
-  final String url;
-
-  @override
-  Widget build(BuildContext context) {
-    return Pressable(
-      onTap: () => UrlUtils.open(url),
-      semanticLabel: label,
-      ringRadius: 6,
-      builder: (context, s) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 13, color: s.highlighted ? AppColors.textPrimary : AppColors.textSecondary),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              color: s.highlighted ? AppColors.textPrimary : AppColors.textSecondary,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              decoration: s.highlighted ? TextDecoration.underline : TextDecoration.none,
-              decorationColor: AppColors.primary,
-            ),
-          ),
-        ],
       ),
     );
   }

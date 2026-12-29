@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_animate/flutter_animate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -8,7 +7,8 @@ import '../../core/utils/url_utils.dart';
 import '../../data/models/models.dart';
 import '../../data/portfolio_data.dart';
 import '../widgets/hover_card.dart';
-import '../widgets/reveal.dart';
+import '../widgets/pressable.dart';
+import '../widgets/project/project_parts.dart' show CheckItem;
 import '../widgets/section_container.dart';
 import '../widgets/section_header.dart';
 import '../widgets/tag_chip.dart';
@@ -19,221 +19,111 @@ class ExperienceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMobile = Responsive.isMobile(context);
     return SectionContainer(
       sectionKey: sectionKey,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionHeader(
-            eyebrow: 'experience',
-            title: 'Professional journey',
-            subtitle: 'Four-plus years of shipping production apps across Odoo ERP, CRM, healthcare, fintech and EdTech.',
+            eyebrow: 'Experience',
+            title: '4+ years of production apps',
+            subtitle: 'In-house and client products across Odoo ERP, CRM, healthcare, FinTech and EdTech.',
           ),
-          const SizedBox(height: 56),
-          for (var i = 0; i < PortfolioData.experiences.length; i++)
-            _TimelineItem(
-              experience: PortfolioData.experiences[i],
-              isLast: i == PortfolioData.experiences.length - 1,
-              compact: isMobile,
-            ),
+          const SizedBox(height: 40),
+          for (final (i, e) in PortfolioData.experiences.indexed) ...[
+            if (i > 0) const SizedBox(height: 16),
+            _ExperienceCard(experience: e),
+          ],
         ],
       ),
     );
   }
 }
 
-class _TimelineItem extends StatefulWidget {
-  const _TimelineItem({required this.experience, required this.isLast, required this.compact});
+/// Company and dates on the left, the work on the right (stacked on phones).
+class _ExperienceCard extends StatefulWidget {
+  const _ExperienceCard({required this.experience});
   final Experience experience;
-  final bool isLast;
-  final bool compact;
 
   @override
-  State<_TimelineItem> createState() => _TimelineItemState();
+  State<_ExperienceCard> createState() => _ExperienceCardState();
 }
 
-class _TimelineItemState extends State<_TimelineItem> {
+class _ExperienceCardState extends State<_ExperienceCard> {
+  static const _folded = 4;
   bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
     final e = widget.experience;
-    final visible = _expanded ? e.highlights : e.highlights.take(3).toList();
+    final isMobile = Responsive.isMobile(context);
+    final text = Theme.of(context).textTheme;
+    final visible = _expanded ? e.highlights : e.highlights.take(_folded);
 
-    final card = Reveal(
-      offset: const Offset(40, 0),
-      child: HoverCard(
-        glow: e.isCurrent ? AppColors.secondary : AppColors.primary,
-        padding: EdgeInsets.all(widget.compact ? 20 : 30),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final company = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Flex(
-              direction: widget.compact ? Axis.vertical : Axis.horizontal,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _CompanyLogo(logo: e.logo, company: e.company),
-                SizedBox(width: widget.compact ? 0 : 16, height: widget.compact ? 14 : 0),
-                // flex 0 in the vertical (compact) layout: the column has
-                // unbounded height there, so the block must size itself.
-                Flexible(
-                  flex: widget.compact ? 0 : 1,
-                  fit: widget.compact ? FlexFit.loose : FlexFit.tight,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(e.role, style: Theme.of(context).textTheme.titleLarge),
-                          ),
-                          if (e.isCurrent) ...[
-                            const SizedBox(width: 10),
-                            const TagChip('Current', color: AppColors.success, small: true),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      MouseRegion(
-                        cursor: e.companyUrl != null ? SystemMouseCursors.click : MouseCursor.defer,
-                        child: GestureDetector(
-                          onTap: e.companyUrl != null ? () => UrlUtils.open(e.companyUrl!) : null,
-                          child: Text(
-                            e.company,
-                            style: const TextStyle(
-                              color: AppColors.secondary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 15,
-                            ),
-                          ),
-                        ),
-                      ),
-                      if (e.tagline != null) ...[
-                        const SizedBox(height: 2),
-                        Text(e.tagline!, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
-                      ],
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 14,
-                        runSpacing: 6,
-                        children: [
-                          _Meta(icon: FontAwesomeIcons.calendar.data, text: e.period),
-                          _Meta(icon: FontAwesomeIcons.hourglassHalf.data, text: _durationLabel(e.period)),
-                          _Meta(icon: FontAwesomeIcons.locationDot.data, text: e.location),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 350),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: Column(
-                children: [
-                  for (final h in visible)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            margin: const EdgeInsets.only(top: 9),
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              gradient: AppColors.primaryGradient,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(h, style: Theme.of(context).textTheme.bodyMedium)),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (e.highlights.length > 3)
-              TextButton.icon(
-                onPressed: () => setState(() => _expanded = !_expanded),
-                style: TextButton.styleFrom(foregroundColor: AppColors.secondary, padding: EdgeInsets.zero),
-                icon: AnimatedRotation(
-                  turns: _expanded ? .5 : 0,
-                  duration: const Duration(milliseconds: 250),
-                  child: const Icon(Icons.expand_more_rounded, size: 20),
-                ),
-                label: Text(_expanded ? 'Show less' : 'Show ${e.highlights.length - 3} more'),
-              ),
-            if (e.products.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _LabelledChips(
-                label: 'Shipped',
-                children: [for (final p in e.products) TagChip(p, small: true, color: AppColors.secondary)],
-              ),
-            ],
-            const SizedBox(height: 12),
-            _LabelledChips(
-              label: 'Stack',
-              children: [for (final t in e.tech) TagChip(t, small: true, color: AppColors.textSecondary)],
-            ),
+            _CompanyLogo(logo: e.logo, company: e.company),
+            if (e.isCurrent) ...[const SizedBox(width: 12), const TagChip('Current', color: AppColors.success, small: true)],
           ],
         ),
-      ),
-    );
-
-    if (widget.compact) {
-      return Padding(padding: const EdgeInsets.only(bottom: 24), child: card);
-    }
-
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
-            width: 60,
-            child: Column(
-              children: [
-                Container(
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.primaryGradient,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(color: AppColors.primary.withValues(alpha: .6), blurRadius: 14),
-                    ],
-                  ),
-                ).animate(onPlay: (c) => e.isCurrent ? c.repeat(reverse: true) : null).scale(
-                      begin: const Offset(1, 1),
-                      end: const Offset(1.25, 1.25),
-                      duration: 1.seconds,
-                    ),
-                if (!widget.isLast)
-                  Expanded(
-                    child: Container(
-                      width: 2,
-                      margin: const EdgeInsets.symmetric(vertical: 6),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [AppColors.primary.withValues(alpha: .6), AppColors.primary.withValues(alpha: .05)],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
+        const SizedBox(height: 18),
+        Text(e.role, style: text.titleLarge),
+        const SizedBox(height: 4),
+        Pressable(
+          onTap: e.companyUrl == null ? null : () => UrlUtils.open(e.companyUrl!),
+          semanticLabel: e.company,
+          ringRadius: 6,
+          builder: (context, s) => Text(
+            e.company,
+            style: TextStyle(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+              fontSize: 15.5,
+              height: 1.4,
+              decoration: s.highlighted && e.companyUrl != null ? TextDecoration.underline : null,
+              decorationColor: AppColors.primary,
             ),
           ),
-          Expanded(
-            child: Padding(padding: const EdgeInsets.only(bottom: 32), child: card),
+        ),
+        if (e.tagline != null) ...[const SizedBox(height: 4), Text(e.tagline!, style: text.bodyMedium)],
+        const SizedBox(height: 16),
+        _Meta(icon: FontAwesomeIcons.calendar.data, text: '${e.period} (${_durationLabel(e.period)})'),
+        // A bare country says nothing useful.
+        if (e.location.contains(',')) ...[const SizedBox(height: 8), _Meta(icon: FontAwesomeIcons.locationDot.data, text: e.location)],
+      ],
+    );
+
+    final work = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final h in visible) CheckItem(h, fontSize: 15.5),
+        if (e.highlights.length > _folded)
+          TextButton.icon(
+            onPressed: () => setState(() => _expanded = !_expanded),
+            icon: Icon(_expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded, size: 20),
+            label: Text(_expanded ? 'Show less' : 'Show ${e.highlights.length - _folded} more'),
           ),
+        if (e.products.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          _LabelledChips(label: 'Apps', items: e.products),
         ],
-      ),
+        const SizedBox(height: 14),
+        _LabelledChips(label: 'Stack', items: e.tech),
+      ],
+    );
+
+    return HoverCard(
+      lift: 0,
+      padding: EdgeInsets.all(isMobile ? 22 : 34),
+      child: isMobile
+          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [company, const SizedBox(height: 22), work])
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Expanded(flex: 7, child: company), const SizedBox(width: 48), Expanded(flex: 16, child: work)],
+            ),
     );
   }
 }
@@ -252,7 +142,6 @@ class _CompanyLogo extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: .25), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       clipBehavior: Clip.antiAlias,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -276,20 +165,19 @@ class _Meta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 12, color: AppColors.textMuted),
-        const SizedBox(width: 6),
-        Text(text, style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+        Icon(icon, size: 14, color: AppColors.textMuted),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: const TextStyle(color: AppColors.textSecondary, fontSize: 14.5))),
       ],
     );
   }
 }
 
 class _LabelledChips extends StatelessWidget {
-  const _LabelledChips({required this.label, required this.children});
+  const _LabelledChips({required this.label, required this.items});
   final String label;
-  final List<Widget> children;
+  final List<String> items;
 
   @override
   Widget build(BuildContext context) {
@@ -297,13 +185,10 @@ class _LabelledChips extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 5, right: 10),
-          child: Text(
-            label.toUpperCase(),
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2),
-          ),
+          padding: const EdgeInsets.only(top: 5),
+          child: SizedBox(width: 56, child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 14, fontWeight: FontWeight.w600))),
         ),
-        Expanded(child: Wrap(spacing: 8, runSpacing: 8, children: children)),
+        Expanded(child: Wrap(spacing: 8, runSpacing: 8, children: [for (final i in items) TagChip(i, small: true)])),
       ],
     );
   }

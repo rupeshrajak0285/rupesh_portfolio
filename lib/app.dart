@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'core/theme/app_theme.dart';
+import 'core/utils/responsive.dart';
 import 'presentation/pages/admin_page.dart';
 import 'presentation/pages/home_page.dart';
 import 'presentation/providers/nav_provider.dart';
@@ -24,9 +25,10 @@ class PortfolioApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => NavProvider(),
       child: MaterialApp(
-        title: 'Rupesh Rajak · Senior Flutter Developer',
+        title: 'Rupesh Rajak · Flutter Developer',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
+        builder: Responsive.textScaleBuilder,
         scrollBehavior: const MaterialScrollBehavior().copyWith(scrollbars: false),
         // `/admin` is the private stats page; every other path is the one-page site.
         onGenerateRoute: _route,

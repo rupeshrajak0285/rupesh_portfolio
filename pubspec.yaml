@@ -1,5 +1,5 @@
 name: rupesh_portfolio
-description: Senior Flutter Developer portfolio of Rupesh Rajak, built with Flutter Web and Firebase.
+description: Flutter Developer portfolio of Rupesh Rajak, built with Flutter Web and Firebase.
 publish_to: 'none'
 version: 2.0.0+2
 
@@ -25,6 +25,7 @@ dependencies:
   responsive_framework: ^1.5.1
   web: ^1.1.1
   http: ^1.7.0
+  firebase_auth: ^5.7.0
 
 dev_dependencies:
   flutter_test:
@@ -33,10 +34,47 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Bundled, so text never jumps while fonts load. Licences are next to the files.
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/DMSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/DMSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/DMSans-700.ttf
+          weight: 700
+    - family: Space Grotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-600.ttf
+          weight: 600
+        - asset: assets/fonts/SpaceGrotesk-700.ttf
+          weight: 700
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-400.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-600.ttf
+          weight: 600
   assets:
-    - assets/images/
+    # Listed one by one, so photos and logos that are not used stay out of the build.
+    - assets/images/app_store.png
+    - assets/images/logimonk.png
+    - assets/images/pims_project.jpg
+    - assets/images/play_store.png
+    - assets/images/pragtech.png
+    - assets/images/profile.jpg
+    - assets/images/rgpv_logo_small.png
+    - assets/images/vizzhy_inc.png
     - assets/docs/
+    - assets/images/screens/acgs/
     - assets/images/screens/aspirant_league/
+    - assets/images/screens/json_form_engine/
+    - assets/images/screens/odoo_network_kit/
+    - assets/images/screens/scanvault/
+    - assets/images/screens/beauty_clinic/
     - assets/images/screens/chivalry/
     - assets/images/screens/delivery/
     - assets/images/screens/fastpeer_ai/
@@ -48,6 +86,7 @@ flutter:
     - assets/images/screens/octavehi/
     - assets/images/screens/room_radar/
     - assets/images/screens/apartment/
+    - assets/images/screens/shopease/
     - assets/images/screens/spa_salon/
     - assets/images/screens/tours/
     - assets/images/screens/vizzhy/

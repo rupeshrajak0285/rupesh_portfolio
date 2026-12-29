@@ -10,60 +10,86 @@ class PortfolioData {
 
   static const String name = 'Rupesh Rajak';
   static const String firstName = 'Rupesh';
-  static const String role = 'Senior Flutter Developer';
+  static const String role = 'Flutter Developer';
   static const String location = 'Pune, India';
-  static const String email = 'rupesh.rajak.official9211@gmail.com';
-  static const String phone = '+91 9516687164';
+  static const String email = 'rupeshrajak9211@gmail.com';
+  static const String phone = '+91 95166 87164';
   static const String phoneRaw = '+919516687164';
   static const String linkedin = 'https://www.linkedin.com/in/iamrupeshrajak/';
   static const String github = 'https://github.com/rupeshrajak0285';
   static const String pubDev = 'https://pub.dev/packages/json_form_engine';
-  /// Public Google Drive link to the current résumé (what the Resume buttons open).
-  static const String resumeUrl = 'https://drive.google.com/file/d/1v4mU9mQsjSibT_eX72Vnb53JXckKTzFM/view?usp=sharing';
-  /// Bundled copy kept in the build for offline / direct access.
+  /// Bundled résumé (what the Resume buttons open). Replace the file to update it.
   static const String resumeAsset = 'assets/docs/Rupesh_Rajak_Resume.pdf';
-  static const String siteUrl = 'https://rupeshflutter.web.app';
+  static const String siteUrl = 'https://rupeshrajak0285.github.io/rupesh_portfolio/';
   /// Source of this site.
   static const String repoUrl = 'https://github.com/rupeshrajak0285/rupesh_portfolio';
   /// Short availability line used in the hero badge.
-  static const String availability = 'Open to work · Remote / Pune';
+  static const String availability = 'Ready to join · Full-time or contract';
   /// Pre-filled subject for the "Email me" CTAs.
-  static const String enquirySubject = 'Flutter project / senior role enquiry';
+  static const String enquirySubject = 'Flutter project / role enquiry';
 
-  static const List<String> heroTitles = [
-    'Senior Flutter Developer',
-    'Cross-Platform Architect',
-    'Odoo ERP Integration Specialist',
-    'Open-Source Author',
+  /// Hero headline; the part in [heroAccent] is set in the accent colour.
+  static const String heroLead = 'I build and ship Flutter apps for Android, iOS and web, ';
+  static const String heroAccent = 'end to end.';
+
+  /// Short hero pitch; the longer text is in [about].
+  static const String heroPitch =
+      'From architecture to store release: native calling, Bluetooth devices, live GPS, payments and Odoo ERP '
+      'integration, for FinTech, EdTech, HealthTech and enterprise products.';
+
+  static const List<String> heroFacts = ['4+ years with Flutter', '20+ apps built', '10+ Odoo ERP apps'];
+
+  static const List<String> coreStack = [
+    'Flutter', 'Dart', 'BLoC', 'Provider', 'Riverpod', 'Firebase', 'REST', 'Odoo', 'Kotlin', 'Swift',
   ];
 
-  static const String summary =
-      'Senior Flutter Developer with 4+ years of experience designing, building and shipping 20+ production '
-      'apps for Android, iOS and Web across FinTech, EdTech, HealthTech and Enterprise ERP. I own the full '
-      'lifecycle, from requirement analysis and architecture to store release and post-production support, '
-      'with deep native integration work (Twilio VoIP, CallKit, BLE devices, Google Maps, ML Kit) and 10+ '
-      'Odoo ERP-integrated apps, three of them published on the Odoo Apps Store. I also author open-source '
-      'Dart packages: json_form_engine on pub.dev and odoo_network_kit.';
-
-  static const List<String> whyChooseMe = [
-    'End-to-end ownership: requirement analysis, architecture, development, release management and post-production support.',
-    'Technical leadership: architecture decisions (Clean Architecture, MVVM, BLoC / Provider), code reviews, mentoring juniors and client-facing demos.',
-    'Odoo ERP depth: 10+ Odoo-integrated apps, 3 on the Odoo Apps Store, plus companion Odoo addons written in Python.',
-    'Native and release engineering: Twilio VoIP, CallKit, PushKit, BLE, Shorebird OTA, flavors, code signing and R8-level crash debugging.',
+  /// About section, one entry per paragraph.
+  static const List<String> about = [
+    'I am a Flutter developer with 4+ years of experience and 20+ apps for Android, iOS and web, in FinTech, EdTech, HealthTech and enterprise ERP.',
+    'I take an app through its whole life: requirements, architecture, development, testing, store release and the support after it. Much of my work sits where Flutter meets native code, such as calling with Twilio and CallKit, Bluetooth health devices, live maps and text scanning.',
+    'I have built 10+ apps on Odoo ERP, four of them listed on the Odoo Apps Store. I also publish open-source Dart packages: json_form_engine on pub.dev and odoo_network_kit on GitHub.',
   ];
 
-  static const List<String> experienceSummary = [
-    'Pragmatic Techsoft (2026 – now): 10+ Odoo-integrated apps, including Chivalry CRM with native VoIP, a multi-role Healthcare platform on Odoo 19/20 and three Odoo Apps Store releases.',
-    'Vizzhy Inc (2025 – 2026): HealthTech app with BLE / IoT devices, Azure streaming, flavors and Shorebird OTA.',
-    'LOGIMONK (2022 – 2025): FinTech, EdTech and enterprise web apps on both stores, with code reviews and mentoring.',
+  /// What sets the work apart: icon, title and the evidence for it.
+  static final List<(IconData, String, String)> strengths = [
+    (
+      Icons.verified_user_outlined,
+      'Ownership from start to finish',
+      'Requirement analysis, architecture, development, release and support after launch. Chivalry CRM is mine from the first commit to release.',
+    ),
+    (
+      Icons.groups_outlined,
+      'Technical leadership',
+      'Architecture decisions, code reviews, mentoring junior developers and demos for clients.',
+    ),
+    (
+      Icons.hub_outlined,
+      'Odoo ERP depth',
+      '10+ Odoo-integrated apps, four of them on the Odoo Apps Store, plus companion addons written in Python.',
+    ),
+    (
+      Icons.memory_rounded,
+      'Native and release engineering',
+      'Kotlin and Swift for calling and Bluetooth, Shorebird updates, flavors, signing and release-only crash debugging.',
+    ),
+  ];
+
+  /// The six areas shown right under the hero.
+  static final List<(IconData, String, String, String)> capabilities = [
+    (Icons.phone_iphone_rounded, 'Cross-platform', 'Flutter and Dart', 'Android, iOS, tablet and web from one codebase'),
+    (Icons.hub_outlined, 'ERP', 'Odoo 14 to 20', 'CRM, fleet, healthcare and field-sales apps on live Odoo data'),
+    (Icons.memory_rounded, 'Native', 'Kotlin and Swift', 'Calling, Bluetooth devices, camera and payments'),
+    (Icons.map_outlined, 'Location', 'Maps and GPS', 'Live tracking, geofences, routes and navigation'),
+    (Icons.cloud_outlined, 'Cloud', 'Firebase and APIs', 'Auth, Firestore, push, REST and WebSocket'),
+    (Icons.rocket_launch_outlined, 'Release', 'Play Store and App Store', 'Signing, flavors, reviews and Shorebird updates'),
   ];
 
   static const List<Stat> stats = [
-    Stat(value: 4, suffix: '+', label: 'Years Experience'),
-    Stat(value: 20, suffix: '+', label: 'Apps Shipped'),
-    Stat(value: 10, suffix: '+', label: 'Odoo ERP Apps'),
-    Stat(value: 3, suffix: '', label: 'Odoo Store Apps'),
-    Stat(value: 2, suffix: '', label: 'Open-Source Packages'),
+    Stat(value: 4, suffix: '+', label: 'Years of experience'),
+    Stat(value: 20, suffix: '+', label: 'Apps built'),
+    Stat(value: 10, suffix: '+', label: 'Odoo ERP apps'),
+    Stat(value: 4, suffix: '', label: 'Odoo Store apps'),
+    Stat(value: 2, suffix: '', label: 'Open-source packages'),
   ];
 
   static final List<SocialLink> socials = [
@@ -71,6 +97,7 @@ class PortfolioData {
     SocialLink(label: 'GitHub', url: github, icon: FontAwesomeIcons.github.data),
     SocialLink(label: 'pub.dev', url: pubDev, icon: FontAwesomeIcons.dartLang.data),
     SocialLink(label: 'Email', url: 'mailto:$email', icon: FontAwesomeIcons.envelope.data),
+    SocialLink(label: 'Call', url: 'tel:$phoneRaw', icon: FontAwesomeIcons.phone.data),
   ];
 
   static final List<SkillGroup> skillGroups = [
@@ -172,6 +199,7 @@ class PortfolioData {
         'TestFlight & App Store Connect',
         'Play Console',
         'Shorebird Code Push (OTA)',
+        'CI/CD (GitHub Actions, Codemagic)',
         'Odoo Apps Store Publishing',
         'pub.dev Publishing',
       ],
@@ -180,7 +208,7 @@ class PortfolioData {
 
   static const List<Experience> experiences = [
     Experience(
-      role: 'Senior Flutter Developer',
+      role: 'Flutter Developer',
       company: 'Pragmatic Techsoft Pvt. Ltd. (Pragtech)',
       logo: 'assets/images/pragtech.png',
       companyUrl: 'https://www.pragtech.co.in',
@@ -188,16 +216,16 @@ class PortfolioData {
       period: 'Jun 2026 – Present',
       location: 'Pune, India',
       isCurrent: true,
-      products: ['Chivalry CRM', 'Healthcare Management', 'Fleet Management', 'LeadTracker Pro', 'Apartment Maintenance', 'Fitness Tracker', 'Delivery Driver App', 'ACGS Webshop'],
+      products: ['Chivalry CRM', 'Healthcare Management', 'Beauty Clinic', 'Fleet Management', 'LeadTracker Pro', 'Apartment Maintenance', 'Fitness Tracker', 'Delivery Driver App', 'ACGS Webshop'],
       tech: ['Flutter', 'Odoo 18 / 19 / 20', 'Provider', 'BLoC', 'Dio', 'Twilio Voice', 'CallKit', 'PushKit', 'FCM', 'JSON-RPC', 'Python'],
       highlights: [
         'Lead end-to-end development of 10+ enterprise Flutter apps (Android, iOS) integrated with Odoo ERP for CRM, Helpdesk, Fleet, Attendance, Driver and Task Management, from requirement analysis and architecture through store release.',
-        'Sole owner of Chivalry CRM, an Odoo 18 sales CRM (lead pipeline, quotations, chatter, WhatsApp) with native in-app VoIP: Twilio Voice SDK over Platform Channels, CallKit on iOS, full-screen call UI on Android and push-driven incoming calls via FCM and APNs / PushKit, packaged as the internal twilio_voice_kit plugin.',
+        'Sole owner of Chivalry CRM, an Odoo 18 sales CRM (lead pipeline, quotations, chatter, WhatsApp) with native in-app VoIP: Twilio Voice SDK over Platform Channels, CallKit on iOS, full-screen call UI on Android and push-driven incoming calls via FCM and APNs / PushKit, now being packaged as the twilio_voice_kit plugin.',
         'Building the Pragtech Healthcare Management app on Odoo 19/20: one codebase with role-based experiences for patients, doctors, receptionists, nurses, lab technicians and pharmacy staff across appointments, admissions, surgeries, diagnostics, prescriptions, deliveries and invoicing, with companion Odoo addons in Python for FCM push.',
-        'Published three apps on the Odoo Apps Store (Apartment Maintenance and Fitness Tracker for Odoo 19, Fleet Management for Odoo 20) and delivered LeadTracker Pro (AI-assisted lead assignment), a delivery driver app and the ACGS Webshop app with Apple Pay, Google Pay and card payments.',
+        'Released four apps on the Odoo Apps Store (Apartment Maintenance and Fitness Tracker for Odoo 19, Fleet Management and Healthcare for Odoo 20) and delivered LeadTracker Pro (AI-assisted lead assignment), a delivery driver app and the ACGS Webshop app with Apple Pay, Google Pay and card payments.',
         'Architected maintainable codebases with MVVM, Clean Architecture, Provider / BLoC and Dio: reusable Odoo API services, repository layer, centralised error handling, offline caching, unit tests on fake repositories and white-label branding pulled from Odoo at build time.',
         'Implemented RBAC for 5+ roles with secure token auth and session management, multi-channel messaging (WhatsApp, Facebook, Instagram, SMS, in-app chat) and Google Maps / GPS live tracking with route visualisation.',
-        'Own release engineering company-wide: keystore signing, ProGuard / R8, App Store Connect and store submissions. Diagnosed a release-only native crash (R8 stripping Twilio JNI symbols) via logcat / tombstone analysis and fixed it with keep rules.',
+        'Manage releases: keystore signing, ProGuard / R8, App Store Connect and store submissions. Diagnosed a release-only native crash (R8 stripping Twilio JNI symbols) via logcat / tombstone analysis and fixed it with keep rules.',
         'Produce technical documentation and client demos, review code and work in Agile / Scrum sprints.',
       ],
     ),
@@ -236,13 +264,33 @@ class PortfolioData {
     ),
   ];
 
+  /// Projects in the large interactive panel, in order.
+  static const List<String> showcase = [
+    'Chivalry CRM',
+    'Fleet Management Mobile App',
+    'Pragtech Healthcare Management',
+    'Vizzhy Health & Wellness',
+    'Aspirant League',
+    'OctaveHI · Investor Portal',
+  ];
+
   static const List<Project> projects = [
     Project(
       title: 'Chivalry CRM',
+      role: 'Sole Flutter developer',
+      responsibilities: [
+        'Designed the architecture (Provider MVVM, one Dio + XML-RPC Odoo service) and built every screen',
+        'Wrote the native calling layer: Kotlin and Swift around the Twilio Voice SDK, with CallKit and PushKit',
+        'Built quotations, sales orders and the 10-tab lead timeline against Odoo 18',
+        'Traced a release-only R8 crash through native logs and fixed it with keep rules',
+        'Own signing, builds and releases',
+      ],
+      metrics: [('10', 'timeline tabs per lead'), ('~3k', 'lines of native call code'), ('45 min', 'token refresh cycle')],
+      flagship: true,
       category: 'Sales CRM · Odoo 18 · VoIP',
       tagline: 'Odoo sales CRM for a real-estate agency, with every customer channel and native VoIP in one app.',
       description:
-          'Sales agents at Chivalry (Australia) were switching between Odoo, WhatsApp, Meta inboxes, SMS and a desk phone to work one lead. This app, which I own single-handedly from architecture to store release, brings all of it into one Flutter client on Odoo 18. Agents log in with Odoo session auth and a per-user API key, toggle their availability (synced with the web dialer), work a stage-filtered opportunity pipeline with search, lost filter and priority, and open a lead into a 10-tab timeline: all channels, AI lead summary, Gmail thread with inline reply, Facebook and Instagram ads and DMs, WhatsApp, SMS and VoIP logs, plus chatter and customer linking. Quotations and sales orders are created and edited through Odoo\'s web_save with product search, UoM, taxes, pricelists and payment terms, then confirmed or cancelled. Calling is fully native: Twilio Voice SDK on Android (Kotlin, ~2k lines) and iOS (Swift, ~1.1k lines) exposed through Method and Event channels; incoming calls arrive by FCM into a foreground service with a full-screen CallStyle notification on Android and by PushKit into CallKit on iOS; access tokens refresh every 45 minutes; call logs, recordings with a speed-controlled player and transcripts sync back to Odoo. Provider MVVM, a single Dio + XML-RPC Odoo service with retry and typed exceptions, mocktail unit tests, and ProGuard keep rules that fixed a release-only R8 crash in the Twilio JNI layer.',
+          'Sales agents at Chivalry (Australia) were switching between Odoo, WhatsApp, Meta inboxes, SMS and a desk phone to work one lead. This app, which I own single-handedly from architecture to release, brings all of it into one Flutter client on Odoo 18. Agents log in with Odoo session auth and a per-user API key, toggle their availability (synced with the web dialer), work a stage-filtered opportunity pipeline with search, lost filter and priority, and open a lead into a 10-tab timeline: all channels, AI lead summary, Gmail thread with inline reply, Facebook and Instagram ads and DMs, WhatsApp, SMS and VoIP logs, plus chatter and customer linking. Quotations and sales orders are created and edited through Odoo\'s web_save with product search, UoM, taxes, pricelists and payment terms, then confirmed or cancelled. Calling is fully native: Twilio Voice SDK on Android (Kotlin, ~2k lines) and iOS (Swift, ~1.1k lines) exposed through Method and Event channels; incoming calls arrive by FCM into a foreground service with a full-screen CallStyle notification on Android and by PushKit into CallKit on iOS; access tokens refresh every 45 minutes; call logs, recordings with a speed-controlled player and transcripts sync back to Odoo. Provider MVVM, a single Dio + XML-RPC Odoo service with retry and typed exceptions, mocktail unit tests, and ProGuard keep rules that fixed a release-only R8 crash in the Twilio JNI layer.',
       features: [
         'Opportunity pipeline with stage, lost & priority filters; quotations & sales orders',
         '10-tab lead timeline: Gmail, FB / IG ads & DMs, WhatsApp, SMS, VoIP, AI summary',
@@ -253,21 +301,36 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'Odoo 18', 'Provider', 'Dio', 'XML-RPC', 'Twilio Voice', 'Kotlin', 'Swift', 'CallKit', 'PushKit', 'FCM'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.primary,
+      accent: Color(0xFF5C4B9C),
       icon: 'assets/images/screens/chivalry/icon.png',
-      screenshots: ['assets/images/screens/chivalry/s1.png', 'assets/images/screens/chivalry/s2.png', 'assets/images/screens/chivalry/s3.png', 'assets/images/screens/chivalry/s4.png', 'assets/images/screens/chivalry/s5.png', 'assets/images/screens/chivalry/s6.png'],
+      screenshots: [
+        'assets/images/screens/chivalry/c3.jpg',
+        'assets/images/screens/chivalry/c4.jpg',
+        'assets/images/screens/chivalry/c2.jpg',
+        'assets/images/screens/chivalry/c1.jpg',
+        'assets/images/screens/chivalry/c5.jpg',
+        'assets/images/screens/chivalry/c6.jpg',
+      ],
       featured: true,
       problem:
           'Sales agents at Chivalry (Australia) were switching between Odoo, WhatsApp, Meta inboxes, SMS and a desk phone to work a single lead.',
       solution:
           'One Flutter client on Odoo 18: a stage-filtered pipeline, a 10-tab lead timeline (Gmail, Facebook / Instagram, WhatsApp, SMS, VoIP, AI summary), quotations through web_save, and fully native Twilio calling with CallKit / PushKit on iOS and FCM-driven full-screen incoming calls on Android.',
       impact:
-          'Every channel and the phone in one app, owned single-handedly from architecture to store release. Call logs, recordings and transcripts sync back to Odoo, and a release-only R8 crash in the Twilio JNI layer was fixed with ProGuard keep rules.',
+          'Every channel and the phone in one app, owned single-handedly from architecture to release. Call logs, recordings and transcripts sync back to Odoo, and a release-only R8 crash in the Twilio JNI layer was fixed with ProGuard keep rules.',
     ),
     Project(
       title: 'Vizzhy Health & Wellness',
+      role: 'Flutter developer, app owner',
+      responsibilities: [
+        'Owned the app end to end: UI, REST integration, testing and releases to both stores',
+        'Integrated Bluetooth glucose, blood-pressure and weight devices',
+        'Bridged real-time readings through Method Channels into the Azure SDK',
+        'Set up Dev / Staging / Prod flavors, signing and Shorebird OTA updates',
+      ],
+      metrics: [('3', 'device types over BLE'), ('3', 'build flavors')],
       category: 'HealthTech · IoT / BLE',
-      tagline: 'Metabolic health tracking from connected devices, live on both stores.',
+      tagline: 'Metabolic health tracking from connected devices, live on Google Play and the App Store.',
       description:
           'Vizzhy helps people manage metabolic health by reading their own devices instead of typing numbers in. I owned the Flutter app end to end: UI, REST integration, native device connectivity, testing and Android / iOS releases. Glucose monitors, blood-pressure monitors and weight scales pair over Bluetooth, and readings stream in real time through native code bridged with Method Channels into the Azure SDK pipeline. The project ran on Dev / Staging / Prod flavors with separate signing and provisioning, and shipped Shorebird Code Push so bug fixes reached users in minutes instead of waiting on store review. Performance work on API calls, widget rebuilds and memory, plus HIPAA-conscious handling of health data agreed with the backend and IoT teams.',
       features: [
@@ -279,9 +342,16 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'BLE / IoT', 'Azure SDK', 'Method Channels', 'REST', 'Shorebird', 'Flavors'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.accent,
+      accent: Color(0xFF7A2FD0),
       icon: 'assets/images/screens/vizzhy/icon.png',
-      screenshots: ['assets/images/screens/vizzhy/s1.png', 'assets/images/screens/vizzhy/s2.png', 'assets/images/screens/vizzhy/s3.png', 'assets/images/screens/vizzhy/s4.png', 'assets/images/screens/vizzhy/s5.png', 'assets/images/screens/vizzhy/s6.png'],
+      screenshots: [
+        'assets/images/screens/vizzhy/s3.png',
+        'assets/images/screens/vizzhy/s5.png',
+        'assets/images/screens/vizzhy/v1.jpg',
+        'assets/images/screens/vizzhy/s6.png',
+        'assets/images/screens/vizzhy/v2.jpg',
+        'assets/images/screens/vizzhy/v3.jpg',
+      ],
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.vizzhy.multiomics',
       appStoreUrl: 'https://apps.apple.com/in/app/vizzhy/id6677031163',
       featured: true,
@@ -293,6 +363,14 @@ class PortfolioData {
     ),
     Project(
       title: 'OctaveHI · Investor Portal',
+      role: 'Flutter developer',
+      responsibilities: [
+        'Built investor and advisor features from UI to API integration',
+        'Worked on live portfolio charts and analytics screens',
+        'Integrated token-based auth, Dio interceptors and FCM alerts',
+        'Took part in Play Store and App Store releases',
+      ],
+      metrics: [('2', 'user roles'), ('2', 'stores')],
       category: 'FinTech',
       tagline: 'Investor and advisor portals with live portfolio analytics, on both stores.',
       description:
@@ -305,7 +383,7 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'MVVM', 'Dio', 'REST', 'FCM', 'Charts'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.secondary,
+      accent: Color(0xFF1F5FB0),
       icon: 'assets/images/screens/octavehi/icon.png',
       screenshots: ['assets/images/screens/octavehi/s1.png', 'assets/images/screens/octavehi/s2.png', 'assets/images/screens/octavehi/s3.png', 'assets/images/screens/octavehi/s4.png', 'assets/images/screens/octavehi/s5.png', 'assets/images/screens/octavehi/s6.png'],
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.octavehi.app',
@@ -314,6 +392,15 @@ class PortfolioData {
     ),
     Project(
       title: 'Delivery Driver App',
+      role: 'Flutter developer, team of three',
+      responsibilities: [
+        'Reworked the delivery flow into guided steps, including cash-on-delivery',
+        'Built in-app turn-by-turn navigation with OSRM as the fallback router',
+        'Added server-side search, pagination and the availability switch',
+        'Built the reject / report-issue sheets and signature page, and fixed permission handling',
+        'Wrote the technical documentation',
+      ],
+      metrics: [('Odoo 18', 'backend'), ('2', 'routing engines')],
       category: 'Logistics · Odoo 18',
       tagline: 'Driver app for an Odoo delivery module: dispatch, navigation and proof of delivery.',
       description:
@@ -328,13 +415,26 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'Odoo 18', 'XML-RPC', 'Provider', 'Google Maps', 'Directions / OSRM', 'TTS', 'Camera'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.warning,
+      accent: Color(0xFF7A4B66),
       icon: 'assets/images/screens/delivery/icon.png',
-      screenshots: ['assets/images/screens/delivery/s1.png', 'assets/images/screens/delivery/s2.png', 'assets/images/screens/delivery/s3.png', 'assets/images/screens/delivery/s4.png', 'assets/images/screens/delivery/s5.png', 'assets/images/screens/delivery/s6.png', 'assets/images/screens/delivery/s7.png'],
+      screenshots: [
+        'assets/images/screens/delivery/s2.png',
+        'assets/images/screens/delivery/s7.png',
+        'assets/images/screens/delivery/s6.png',
+        'assets/images/screens/delivery/s5.png',
+      ],
       featured: true,
     ),
     Project(
       title: 'Fastpeer AI',
+      role: 'Flutter developer',
+      responsibilities: [
+        'Built the voice conversation flow: speech in, AI reply, spoken answer',
+        'Integrated the OpenAI, text-to-speech and D-ID avatar services',
+        'Kept the UI responsive while avatar video renders, using streaming and caching',
+        'Shipped to Google Play and the App Store',
+      ],
+      metrics: [('3', 'AI services per turn'), ('2', 'stores')],
       category: 'AI · Voice',
       tagline: 'Voice-first AI assistant with lifelike talking avatars, on both stores.',
       description:
@@ -347,14 +447,29 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'OpenAI', 'D-ID', 'TTS', 'REST'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.pink,
+      accent: Color(0xFFE9701A),
       icon: 'assets/images/screens/fastpeer_ai/icon.png',
-      screenshots: ['assets/images/screens/fastpeer_ai/s1.png', 'assets/images/screens/fastpeer_ai/s2.png', 'assets/images/screens/fastpeer_ai/s3.png', 'assets/images/screens/fastpeer_ai/s4.png', 'assets/images/screens/fastpeer_ai/s5.png', 'assets/images/screens/fastpeer_ai/s6.png'],
+      screenshots: [
+        'assets/images/screens/fastpeer_ai/a1.jpg',
+        'assets/images/screens/fastpeer_ai/a2.jpg',
+        'assets/images/screens/fastpeer_ai/s4.png',
+        'assets/images/screens/fastpeer_ai/s5.png',
+        'assets/images/screens/fastpeer_ai/a3.jpg',
+        'assets/images/screens/fastpeer_ai/s1.png',
+      ],
+      screenshotNote: 'The App Store now lists this app as PeerOne AI.',
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.fastpeer.ai',
       appStoreUrl: 'https://apps.apple.com/gb/app/fastpeer-ai/id6742652329',
     ),
     Project(
       title: 'Fastpeer Business AI',
+      role: 'Flutter developer',
+      responsibilities: [
+        'Adapted the shared Fastpeer core for business assistant flows',
+        'Kept features in step between the two products',
+        'Handled parallel Play Store and App Store releases',
+      ],
+      metrics: [('1', 'shared core'), ('4', 'store listings with Fastpeer AI')],
       category: 'AI · Business',
       tagline: 'Business edition of Fastpeer AI, shipped from the same core.',
       description:
@@ -367,34 +482,65 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'OpenAI', 'D-ID', 'REST'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.pink,
+      accent: Color(0xFFD9682A),
       icon: 'assets/images/screens/fastpeer_business/icon.png',
-      screenshots: ['assets/images/screens/fastpeer_business/s1.png', 'assets/images/screens/fastpeer_business/s2.png', 'assets/images/screens/fastpeer_business/s3.png', 'assets/images/screens/fastpeer_business/s4.png', 'assets/images/screens/fastpeer_business/s5.png', 'assets/images/screens/fastpeer_business/s6.png'],
+      screenshots: [
+        'assets/images/screens/fastpeer_business/s6.png',
+        'assets/images/screens/fastpeer_business/b1.jpg',
+        'assets/images/screens/fastpeer_business/s3.png',
+        'assets/images/screens/fastpeer_business/b2.jpg',
+        'assets/images/screens/fastpeer_business/s4.png',
+        'assets/images/screens/fastpeer_business/s1.png',
+      ],
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.fastpeerbusiness',
       appStoreUrl: 'https://apps.apple.com/in/app/fastpeer-business/id6742652520',
     ),
     Project(
       title: 'Aspirant League',
-      category: 'EdTech',
-      tagline: 'Competitive-exam prep as live multiplayer gameplay.',
-      description:
-          'EdTech app that makes competitive-exam practice competitive: students join live rounds over WebSocket, answer against the clock through a timed exam engine, and review analytics dashboards afterwards. Firebase Auth for sign-in and FCM for round alerts. Built at LOGIMONK and published on Google Play and the App Store.',
-      features: [
-        'WebSocket real-time multiplayer rounds',
-        'Timed exam engine',
-        'Performance analytics dashboards',
-        'Firebase Auth & FCM',
+      role: 'Lead Flutter developer',
+      responsibilities: [
+        'Built and maintained the app across Android, iOS and tablets',
+        'Built the learning games with Flame and live multiplayer over WebSocket',
+        'Built assessments, creative writing, skill builder, practice papers and mock-test checkout',
+        'Added the voice revision tutor and the teacher module',
+        'Ran releases on both stores, plus Shorebird patches between them',
       ],
-      tech: ['Flutter', 'WebSocket', 'Firebase Auth', 'FCM', 'Analytics'],
+      metrics: [('4', 'learning games'), ('35', 'test files'), ('2', 'stores')],
+      category: 'EdTech',
+      tagline: '11+ exam prep for children: games, papers, assessments and a voice revision tutor.',
+      description:
+          'Learning app for children preparing for 11+ school entrance exams, live on Google Play and the App Store. Practice comes in several forms: maths, vocabulary, times-table and puzzle games with levels and leaderboards, some of them live multiplayer over WebSocket; timed assessments and creative writing; a skill builder that renders LaTeX maths; practice papers in a built-in PDF viewer; mock-test booking and checkout; a book club; flash cards; and a revision tutor that speaks and listens. Teachers get their own module for attendance and registration. Tablet layouts, deep links and Shorebird over-the-air updates round it off.',
+      features: [
+        'Four learning games with levels, leaderboards & WebSocket multiplayer',
+        'Timed assessments, creative writing & skill builder with LaTeX maths',
+        'Practice papers with PDF viewer; mock-test booking & checkout',
+        'Voice revision tutor, flash cards & book club',
+        'Teacher module: attendance & registration',
+        'Tablet layouts, deep links & Shorebird OTA',
+      ],
+      tech: ['Flutter', 'Flame', 'WebSocket', 'Firebase Auth', 'FCM', 'LaTeX', 'TTS / Speech', 'Shorebird'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.primary,
+      accent: Color(0xFF3B6FD8),
       icon: 'assets/images/screens/aspirant_league/icon.png',
-      screenshots: ['assets/images/screens/aspirant_league/s2.png', 'assets/images/screens/aspirant_league/s3.png', 'assets/images/screens/aspirant_league/s4.png', 'assets/images/screens/aspirant_league/s5.png', 'assets/images/screens/aspirant_league/s6.png'],
+      screenshots: [
+        'assets/images/screens/aspirant_league/n1.jpg',
+        'assets/images/screens/aspirant_league/n2.jpg',
+        'assets/images/screens/aspirant_league/n3.jpg',
+        'assets/images/screens/aspirant_league/n4.jpg',
+        'assets/images/screens/aspirant_league/n5.jpg',
+        'assets/images/screens/aspirant_league/n6.jpg',
+      ],
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.aspirantleague.app',
       appStoreUrl: 'https://apps.apple.com/in/app/aspirant-league/id6838343091',
     ),
     Project(
       title: 'PIMS HQ',
+      role: 'Flutter Web developer',
+      responsibilities: [
+        'Built responsive dashboards and invoicing modules in Flutter Web',
+        'Rendered layouts from API responses instead of hard-coded screens',
+        'Kept data, domain and presentation layers separate',
+      ],
       category: 'Enterprise · Web',
       tagline: 'Enterprise dashboards and invoicing as a responsive Flutter Web app.',
       description:
@@ -407,12 +553,20 @@ class PortfolioData {
       ],
       tech: ['Flutter Web', 'REST', 'Clean Architecture', 'Responsive'],
       platforms: [ProjectPlatform.web],
-      accent: AppColors.warning,
-      image: 'assets/images/pims_project.png',
+      accent: Color(0xFF47617A),
+      image: 'assets/images/pims_project.jpg',
       webUrl: 'https://www.pimshq.com/',
     ),
     Project(
       title: 'Apartment Maintenance Mobile App',
+      role: 'Sole Flutter developer',
+      responsibilities: [
+        'Built the owner, technician and admin experiences in one codebase',
+        'Synced the technician work timer with Odoo web',
+        'Built property and address approvals, reschedules and FCM notifications',
+        'Set up four build flavors and added Odoo 20 support',
+      ],
+      metrics: [('3', 'roles'), ('13', 'ticket stages'), ('4', 'build flavors')],
       category: 'PropTech · Odoo 19 Helpdesk',
       tagline: 'Three-role maintenance ticketing for housing societies, live on the Odoo Apps Store.',
       description:
@@ -427,8 +581,15 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'Odoo 19', 'Helpdesk', 'JSON-RPC', 'BLoC', 'get_it', 'sqflite', 'FCM'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.secondary,
+      accent: Color(0xFF6B4058),
       icon: 'assets/images/screens/apartment/icon.png',
+      screenshots: [
+        'assets/images/screens/apartment/s1.jpg',
+        'assets/images/screens/apartment/s2.jpg',
+        'assets/images/screens/apartment/s3.jpg',
+        'assets/images/screens/apartment/s4.jpg',
+        'assets/images/screens/apartment/s5.jpg',
+      ],
       odooUrl: 'https://apps.odoo.com/apps/modules/19.0/apartment_maintenance_mobile_app',
       videoUrl: 'https://youtu.be/e6cndLYYNoY',
       videoTitle: 'Apartment Maintenance Ticket Management in Odoo 19 | Full demo',
@@ -436,6 +597,14 @@ class PortfolioData {
     ),
     Project(
       title: 'LeadTracker Pro',
+      role: 'Sole Flutter developer',
+      responsibilities: [
+        'Designed the Clean Architecture base and built both role experiences',
+        'Built lead assignment scoring with road ETA from Google Directions',
+        'Built background tracking with offline buffering and the live team map',
+        'Worked across the app and its companion Odoo addon',
+      ],
+      metrics: [('27', 'Flutter test files'), ('41', 'Odoo tests'), ('~40', 'RPC methods')],
       category: 'Field Sales · Odoo 19',
       tagline: 'Assignment-aware field-sales app with geofenced visits and live team tracking.',
       description:
@@ -450,7 +619,7 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'Odoo 19', 'BLoC', 'Clean Architecture', 'Dio', 'Google Maps', 'Directions API', 'Python'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.primary,
+      accent: Color(0xFF4C8FBF),
       icon: 'assets/images/screens/leadtracker/icon.png',
       screenshots: [
         'assets/images/screens/leadtracker/s1.png',
@@ -471,6 +640,15 @@ class PortfolioData {
     ),
     Project(
       title: 'Fleet Management Mobile App',
+      role: 'Lead Flutter developer',
+      responsibilities: [
+        'Built the admin and driver apps in one codebase, from login to live map',
+        'Wrote the adaptive foreground GPS service with backoff and route batching',
+        'Built shifts, breaks, task dispatch and the 50 m arrival check',
+        'Added offline cache, three languages and dark mode',
+      ],
+      metrics: [('101', 'test files'), ('50 m', 'arrival check'), ('3', 'languages')],
+      flagship: true,
       category: 'Fleet · Odoo 20',
       tagline: 'Admin and driver apps with live GPS tracking, shifts and task dispatch, on the Odoo Apps Store.',
       description:
@@ -485,18 +663,20 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'Odoo 20', 'Provider', 'XML-RPC', 'Google Maps', 'Directions & Roads API', 'Geolocator', 'Foreground Service'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.warning,
+      accent: Color(0xFFE0A030),
       icon: 'assets/images/screens/fleet/icon.png',
       screenshots: [
+        'assets/images/screens/fleet/f1.jpg',
+        'assets/images/screens/fleet/f2.jpg',
+        'assets/images/screens/fleet/f3.jpg',
+        'assets/images/screens/fleet/f4.jpg',
+        'assets/images/screens/fleet/f5.jpg',
+        'assets/images/screens/fleet/f6.jpg',
         'assets/images/screens/fleet/s1.png',
-        'assets/images/screens/fleet/s2.png',
-        'assets/images/screens/fleet/s3.png',
-        'assets/images/screens/fleet/s4.png',
-        'assets/images/screens/fleet/s5.png',
         'assets/images/screens/fleet/s6.png',
-        'assets/images/screens/fleet/s7.png',
       ],
-      odooUrl: 'https://apps.odoo.com/apps/modules/20.0/pragtech_fleet_tracking_management',
+      screenshotNote: 'Admin and driver screens in light and dark theme, with demo data.',
+      odooUrl: 'https://apps.odoo.com/apps/modules/20.0/pragmatic_fleet_management_mobile_app',
       featured: true,
       problem:
           'Dispatchers need to know where every driver is, what they are working on and how long their shift ran, without buying dedicated trackers.',
@@ -507,24 +687,48 @@ class PortfolioData {
     ),
     Project(
       title: 'RoomRadar',
+      role: 'Sole developer',
+      responsibilities: [
+        'Designed the product, the data model and the Firebase backend',
+        'Built geohash radius search on Firestore and Google Maps',
+        'Built the rent manager with Razorpay, in-app chat and visit check-in',
+        'Built the admin console, which also runs on Flutter Web',
+      ],
+      metrics: [('3', 'user roles'), ('1–10 km', 'radius search')],
       category: 'PropTech · Firebase',
       tagline: 'Map-first room and rental finder with an admin moderation console.',
       description:
-          'Three-sided rental marketplace on Firebase: seekers search approved listings within a 1 to 10 km radius using geohash queries on Firestore and contact owners by call or WhatsApp; owners list properties with photo upload to Storage and GPS capture; admins approve listings and block users from a dashboard that also runs on Flutter Web. Google Sign-In, GoRouter navigation, BLoC state and GetIt / Injectable dependency injection.',
+          'Three-sided rental marketplace on Firebase: seekers search approved listings within a 1 to 10 km radius using geohash queries on Firestore and contact owners by call or WhatsApp; owners list properties with photo upload to Storage and GPS capture; admins approve listings and block users from a dashboard that also runs on Flutter Web. Once a tenant moves in, a rent manager tracks tenancies and monthly payments through Razorpay. In-app chat, reviews, likes, geofenced visit check-in, user reports and paid listing plans complete the marketplace. Google Sign-In, GoRouter navigation, BLoC state and GetIt / Injectable dependency injection.',
       features: [
         'Seeker, owner & admin roles',
         'Geohash radius search (1–10 km) on Firestore',
         'Listings with photo upload & GPS capture',
-        'Admin approvals & user blocking (Flutter Web too)',
+        'Rent manager: tenancies & monthly payments (Razorpay)',
+        'In-app chat, reviews & geofenced visit check-in',
+        'Admin approvals, user blocking & reports (Flutter Web too)',
         'GoRouter, BLoC, GetIt / Injectable DI',
       ],
-      tech: ['Flutter', 'Firebase', 'Google Maps', 'BLoC', 'GoRouter'],
+      tech: ['Flutter', 'Firebase', 'Google Maps', 'BLoC', 'GoRouter', 'Razorpay'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios, ProjectPlatform.web],
-      accent: AppColors.accent,
+      accent: Color(0xFF2C4A7C),
       icon: 'assets/images/screens/room_radar/icon.png',
+      screenshots: [
+        'assets/images/screens/room_radar/s1.jpg',
+        'assets/images/screens/room_radar/s3.jpg',
+        'assets/images/screens/room_radar/s4.jpg',
+        'assets/images/screens/room_radar/s2.jpg',
+      ],
     ),
     Project(
       title: 'Fitness Tracker Mobile App',
+      role: 'Flutter developer, team project',
+      responsibilities: [
+        'Contributed the mobile app source alongside the Odoo module team',
+        'Built the member dashboard, coach comments and tap-to-call for trainers',
+        'Added weight-unit conversion and date filters',
+        'Fixed Odoo 20 compatibility and wrote demo seed scripts',
+      ],
+      metrics: [('16', 'workout types'), ('17', 'test files')],
       category: 'Fitness · Odoo 19 CRM',
       tagline: 'Member app for gyms and coaches: plans, daily logs and progress, live on the Odoo Apps Store.',
       description:
@@ -539,8 +743,16 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'Odoo 19', 'BLoC', 'get_it', 'Dio', 'JSON-RPC'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.success,
+      accent: Color(0xFF6FB52C),
       icon: 'assets/images/screens/fitness/icon.png',
+      screenshots: [
+        'assets/images/screens/fitness/s1.jpg',
+        'assets/images/screens/fitness/s2.jpg',
+        'assets/images/screens/fitness/s3.jpg',
+        'assets/images/screens/fitness/s4.jpg',
+        'assets/images/screens/fitness/s5.jpg',
+        'assets/images/screens/fitness/s6.jpg',
+      ],
       odooUrl: 'https://apps.odoo.com/apps/modules/19.0/pragmatic_fitness_mobile_app',
       videoUrl: 'https://youtu.be/2aM7HNb9rZ0',
       videoTitle: 'Odoo Fitness Tracker Mobile App Demo | Workout Plans, Diet & Client Progress',
@@ -548,18 +760,49 @@ class PortfolioData {
     ),
     Project(
       title: 'Spa & Salon All-in-One',
-      category: 'Lifestyle · Odoo',
-      tagline: 'Spa and salon operations app on Odoo, currently in development.',
-      description: 'Next Pragtech Odoo product in progress: a mobile app for spa and salon businesses reusing the Odoo JSON-RPC service layer, role-based shells and widget library proven in the Apartment Maintenance and Fitness apps.',
-      features: ['Shared Odoo JSON-RPC service layer', 'Role-based shells', 'Reusable widget library'],
+      role: 'Flutter developer, Odoo 20 upgrade',
+      responsibilities: [
+        'Took over an existing app and moved it to Odoo 20',
+        'Updated the data layer across 14 files for the new Odoo version',
+        'Wrote seed scripts that fill a demo database for testing and client demos',
+      ],
+      category: 'Lifestyle · Odoo 20',
+      tagline: 'Spa and salon operations app, migrated to Odoo 20.',
+      description:
+          'Pragtech mobile app for spa and salon businesses running on Odoo. The app was first built by a colleague; I took it over for the Odoo 20 upgrade, updating the data layer across 14 files and writing seed scripts that fill a demo database so the team can test and present it with realistic data.',
+      features: [
+        'Service catalogue with prices and durations; several services per booking',
+        'Specialist choice per service, limited to staff who offer it',
+        'Free time slots worked out from staff hours, service length and existing bookings',
+        'My Bookings by status, from booked to paid, with cancellation',
+        'Booking reminders and push notifications',
+        'Odoo 20 compatibility and seed scripts for a demo database',
+      ],
       tech: ['Flutter', 'Odoo', 'JSON-RPC'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.pink,
+      accent: Color(0xFF96481A),
       icon: 'assets/images/screens/spa_salon/icon.png',
-      inProgress: true,
+      screenshots: [
+        'assets/images/screens/spa_salon/s1.jpg',
+        'assets/images/screens/spa_salon/s2.jpg',
+        'assets/images/screens/spa_salon/s3.jpg',
+        'assets/images/screens/spa_salon/s4.jpg',
+        'assets/images/screens/spa_salon/s5.jpg',
+        'assets/images/screens/spa_salon/s6.jpg',
+      ],
     ),
     Project(
       title: 'Pragtech Healthcare Management',
+      role: 'Lead Flutter developer',
+      responsibilities: [
+        'Designed the feature-based MVVM architecture and the role-based shells',
+        'Built the patient, doctor, reception, nursing, lab and pharmacy flows',
+        'Wrote the two companion Odoo addons in Python: diagnostics and prescription invoicing, and FCM push',
+        'Built white-label branding and Arabic right-to-left support',
+        'Wrote unit tests on fake repositories and role tests against a live server',
+      ],
+      metrics: [('6', 'roles, one codebase'), ('~70', 'screens'), ('59', 'unit-test files')],
+      flagship: true,
       category: 'HealthTech · Odoo 19/20',
       tagline: 'One white-label hospital app for six roles, from booking to discharge.',
       description:
@@ -574,14 +817,22 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'Odoo 19/20', 'Provider', 'Dio', 'XML-RPC', 'FCM', 'Python', 'i18n'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.success,
+      accent: Color(0xFF3F9A4C),
       icon: 'assets/images/screens/healthcare/icon.png',
       screenshots: [
-        'assets/images/screens/healthcare/s1.png',
-        'assets/images/screens/healthcare/s2.png',
-        'assets/images/screens/healthcare/s3.png',
-        'assets/images/screens/healthcare/s4.png',
+        'assets/images/screens/healthcare/h1.jpg',
+        'assets/images/screens/healthcare/h2.jpg',
+        'assets/images/screens/healthcare/h3.jpg',
+        'assets/images/screens/healthcare/h4.jpg',
+        'assets/images/screens/healthcare/h5.jpg',
+        'assets/images/screens/healthcare/h6.jpg',
+        'assets/images/screens/healthcare/h7.jpg',
+        'assets/images/screens/healthcare/h8.jpg',
+        'assets/images/screens/healthcare/h9.jpg',
       ],
+      screenshotNote: 'Patient, doctor, reception, lab and pharmacy screens from the Odoo Apps Store listing, with demo data.',
+      odooUrl: 'https://apps.odoo.com/apps/modules/20.0/healthcare_modules_mobile_app',
+      videoUrl: 'https://youtu.be/5DOioYTEueI',
       featured: true,
       problem:
           'Hospitals running Pragtech\'s Odoo medical suite had the back office in Odoo, but patients and ward staff still worked on paper and phone.',
@@ -591,9 +842,53 @@ class PortfolioData {
           '14 features, ~70 screens, 333 Dart files, 16 repositories and 59 unit-test files on fake repositories; en / es / ar with RTL, and branding (colours, logo, name, splash) pulled from Odoo at launch and at build time.',
     ),
     Project(
+      title: 'Beauty Clinic',
+      role: 'Flutter developer',
+      responsibilities: [
+        'Built the mobile app for all five clinic roles',
+        'Built booking from doctor slots and the full visit lifecycle',
+        'Built the prescription, invoice and payment flow with Odoo 20',
+        'Wrote unit tests, role-flow integration tests and Python seed scripts',
+      ],
+      metrics: [('5', 'roles'), ('140', 'Dart files'), ('21', 'test files')],
+      category: 'Clinic · Odoo 20',
+      tagline: 'One clinic app for patients, doctors, reception, pharmacy and admin.',
+      description:
+          'A beauty clinic runs on hand-offs: a booking becomes a check-in, then a treatment, a prescription, an invoice and a payment. This app puts each step in front of the right person on Odoo 20. Patients sign up, book from real doctor slots and follow visits, prescriptions and invoices. Doctors work through the day from confirm to in-chair to complete. Reception registers walk-ins and checks people in. The pharmacist turns prescriptions into invoices, and the admin sees the whole clinic on one dashboard. Feature-based MVVM with Provider over a Dio XML-RPC client, clinic branding read from Odoo, and language and appearance settings.',
+      features: [
+        '5 roles: patient, doctor, receptionist, pharmacist, admin',
+        'Booking from live doctor slots; walk-in registration',
+        'Visit lifecycle: confirm, check in, in chair, complete',
+        'Prescription → pharmacist invoice → payment',
+        'Patient sign-up that rolls back cleanly on failure',
+        'Clinic branding from Odoo, language & appearance options',
+      ],
+      tech: ['Flutter', 'Odoo 20', 'Provider', 'MVVM', 'Dio', 'XML-RPC', 'Python'],
+      platforms: [ProjectPlatform.android, ProjectPlatform.ios],
+      accent: Color(0xFF3B7FC4),
+      icon: 'assets/images/screens/beauty_clinic/icon.png',
+      screenshots: [
+        'assets/images/screens/beauty_clinic/s1.jpg',
+        'assets/images/screens/beauty_clinic/s2.jpg',
+        'assets/images/screens/beauty_clinic/s6.jpg',
+        'assets/images/screens/beauty_clinic/s3.jpg',
+        'assets/images/screens/beauty_clinic/s4.jpg',
+        'assets/images/screens/beauty_clinic/s5.jpg',
+        'assets/images/screens/beauty_clinic/s7.jpg',
+      ],
+      featured: true,
+    ),
+    Project(
       title: 'ACGS Webshop',
+      role: 'Flutter developer',
+      metrics: [('3', 'ways to pay'), ('2', 'stores')],
+      responsibilities: [
+        'Built the shopping flow from catalogue to checkout on Odoo',
+        'Integrated Apple Pay, Google Pay and card payments',
+        'Added push messaging and the force-update check',
+      ],
       category: 'E-commerce · Odoo',
-      tagline: 'Native shopping app for an Odoo webshop, with Apple Pay and Google Pay.',
+      tagline: 'Shopping app for an animal-care store in the Philippines, live on Google Play and the App Store.',
       description:
           'Mobile storefront for All Creatures Great & Small, Inc. that sells from the same Odoo catalogue and orders as their website. Customers browse and search products, save favourites, manage a cart with multiple addresses and delivery methods, pay with Apple Pay, Google Pay or card, and follow order history and detail. Push messaging and a force-update service keep installed versions in step with backend changes.',
       features: [
@@ -604,11 +899,61 @@ class PortfolioData {
         'Push messaging & force-update service',
       ],
       tech: ['Flutter', 'Odoo', 'Payments', 'FCM', 'WebView'],
+      playStoreUrl: 'https://play.google.com/store/apps/details?id=com.acgswebshop.appv17',
+      appStoreUrl: 'https://apps.apple.com/ph/app/acgs-inc/id6751483538',
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
-      accent: AppColors.warning,
+      accent: Color(0xFFE57A1F),
+      icon: 'assets/images/screens/acgs/icon.png',
+      screenshots: [
+        'assets/images/screens/acgs/s1.jpg',
+        'assets/images/screens/acgs/s2.jpg',
+        'assets/images/screens/acgs/s3.jpg',
+        'assets/images/screens/acgs/s4.jpg',
+        'assets/images/screens/acgs/s5.jpg',
+      ],
+      screenshotNote: 'Screens from the store listing.',
+    ),
+    Project(
+      title: 'ShopEase',
+      role: 'Sole developer',
+      responsibilities: [
+        'Designed the architecture and built the app from scratch',
+        'Handled the hard cases: stale search replies, offline use and error states',
+        'Wrote the automated tests',
+      ],
+      metrics: [('15', 'automated tests')],
+      category: 'E-commerce · Public code',
+      tagline: 'Product catalogue with search, offline cache and wishlist, with public source code.',
+      description:
+          'A small app built to production standards. Products load from the public DummyJSON API with infinite scroll and skeleton placeholders; search is debounced and ignores stale responses, so a slow reply never overwrites a newer one. The last results are cached, so the app still opens offline with a clear banner and a retry. Product pages show gallery, stock, shipping, returns and reviews. BLoC for state, Dio for networking and 15 automated tests. The source is public.',
+      features: [
+        'Debounced search that ignores stale responses',
+        'Infinite scroll with skeleton loading',
+        'Offline cache with banner & retry',
+        'Wishlist, product detail & reviews',
+        '15 automated tests',
+      ],
+      tech: ['Flutter', 'BLoC', 'Dio', 'REST', 'Offline cache'],
+      platforms: [ProjectPlatform.android, ProjectPlatform.ios, ProjectPlatform.web],
+      accent: Color(0xFF5148D8),
+      screenshots: [
+        'assets/images/screens/shopease/s1.jpg',
+        'assets/images/screens/shopease/s2.jpg',
+        'assets/images/screens/shopease/s4.jpg',
+        'assets/images/screens/shopease/s3.jpg',
+        'assets/images/screens/shopease/s5.jpg',
+        'assets/images/screens/shopease/s6.jpg',
+      ],
+      githubUrl: '$github/GOUNICREW-Product-Listing-App',
     ),
     Project(
       title: 'twilio_voice_kit',
+      role: 'Author',
+      responsibilities: [
+        'Designed the Dart API and wrote the Kotlin and Swift sides',
+        'Solved lock-screen ringing on iOS and full-screen calls on Android',
+        'Wrote the keep rules that stop release builds from crashing in the Twilio layer',
+      ],
       category: 'Plugin · Native',
       tagline: 'Twilio Voice calling layer for Flutter, built for Chivalry CRM and being extracted into a plugin.',
       description:
@@ -621,15 +966,27 @@ class PortfolioData {
       ],
       tech: ['Dart', 'Kotlin', 'Swift', 'Twilio Voice', 'CallKit', 'PushKit', 'FCM'],
       platforms: [ProjectPlatform.package],
-      accent: AppColors.pink,
+      accent: Color(0xFFC0304A),
+      screenshots: [
+        'assets/images/screens/chivalry/c2.jpg',
+        'assets/images/screens/chivalry/c1.jpg',
+      ],
+      screenshotNote: 'Calling screens in Chivalry CRM, the app this plugin was built for.',
       inProgress: true,
     ),
     Project(
       title: 'json_form_engine',
+      role: 'Author & maintainer',
+      responsibilities: [
+        'Designed the JSON schema and the rendering engine',
+        'Built validation, conditional logic, multi-step forms and media pickers',
+        'Publish releases and maintain the package on pub.dev',
+      ],
+      metrics: [('50+', 'field types'), ('150', 'pub points'), ('6', 'platforms')],
       category: 'Open Source · pub.dev',
       tagline: 'JSON-driven dynamic form builder for Flutter: 150 pub points, 6 platforms.',
       description:
-          'Open-source (MIT) package that renders validated, conditional, multi-step forms from a JSON schema instead of hand-built widgets: 50+ field types, validation rules, conditional logic, wizard steps, theming and localisation, plus built-in image, camera and file pickers. Scores 150 pub points, supports all 6 Flutter platforms and is adopted across internal Pragtech projects. Published and maintained on pub.dev (v0.3.1).',
+          'Open-source (MIT) package that renders validated, conditional, multi-step forms from a JSON schema instead of hand-built widgets: 50+ field types, validation rules, conditional logic, wizard steps, theming and localisation, plus built-in image, camera and file pickers. Scores 150 pub points, supports all 6 Flutter platforms and is adopted across internal Pragtech projects. Published and maintained on pub.dev.',
       features: [
         '50+ field types with validation',
         'Conditional logic & multi-step wizards',
@@ -638,12 +995,26 @@ class PortfolioData {
       ],
       tech: ['Dart', 'Flutter', 'pub.dev'],
       platforms: [ProjectPlatform.package],
-      accent: AppColors.accent,
+      accent: Color(0xFF5560A8),
+      screenshots: [
+        'assets/images/screens/json_form_engine/s1.jpg',
+        'assets/images/screens/json_form_engine/s2.jpg',
+        'assets/images/screens/json_form_engine/s3.jpg',
+        'assets/images/screens/json_form_engine/s4.jpg',
+        'assets/images/screens/json_form_engine/s5.jpg',
+      ],
+      screenshotNote: 'The example app: every field on these screens comes from JSON.',
       pubDevUrl: pubDev,
       githubUrl: '$github/json_form_engine',
     ),
     Project(
       title: 'odoo_network_kit',
+      role: 'Author & maintainer',
+      responsibilities: [
+        'Extracted the shared Odoo client from several apps into one library',
+        'Designed the typed ORM helpers, retry and session handling',
+        'Added password and API-key login, typed exceptions and attachment helpers',
+      ],
       category: 'Open Source · Dart',
       tagline: 'Reusable Dart / Flutter network layer for Odoo v14 – v18+.',
       description:
@@ -656,11 +1027,23 @@ class PortfolioData {
       ],
       tech: ['Dart', 'Flutter', 'Dio', 'Odoo', 'JSON-RPC'],
       platforms: [ProjectPlatform.package],
-      accent: AppColors.secondary,
+      accent: Color(0xFF77486C),
+      screenshots: [
+        'assets/images/screens/odoo_network_kit/s1.jpg',
+        'assets/images/screens/odoo_network_kit/s2.jpg',
+        'assets/images/screens/odoo_network_kit/s3.jpg',
+      ],
+      screenshotNote: 'The example app running on demo data.',
       githubUrl: '$github/odoo_network_kit',
     ),
     Project(
       title: 'ScanVault',
+      role: 'Sole developer',
+      responsibilities: [
+        'Built the on-device OCR flow with Google ML Kit',
+        'Wrote and unit-tested the card and passbook parsers',
+        'Added Luhn checks and masking, so a full card number is never shown',
+      ],
       category: 'OCR · ML Kit',
       tagline: 'On-device OCR for cards and bank passbooks, with no data leaving the phone.',
       description:
@@ -673,85 +1056,142 @@ class PortfolioData {
       ],
       tech: ['Flutter', 'ML Kit', 'BLoC', 'get_it', 'OCR'],
       platforms: [ProjectPlatform.android],
-      accent: AppColors.warning,
+      accent: Color(0xFF0E7C78),
+      screenshots: [
+        'assets/images/screens/scanvault/s1.jpg',
+        'assets/images/screens/scanvault/s2.jpg',
+        'assets/images/screens/scanvault/s3.jpg',
+        'assets/images/screens/scanvault/s4.jpg',
+      ],
+      screenshotNote: 'Demo card and passbook with test numbers.',
       githubUrl: '$github/scanvault',
+    ),
+    Project(
+      title: 'Tours & Travels',
+      role: 'Sole developer',
+      responsibilities: [
+        'Set up the Clean Architecture base',
+        'Built the complete authentication flow on BLoC',
+        'Added remember-me, password reset and a session check at launch',
+      ],
+      category: 'Travel · Early stage',
+      tagline: 'Travel booking app in early development; the sign-in flow is done.',
+      description:
+          'A travel app at the foundation stage. The Clean Architecture skeleton and the full authentication flow are in place: login with remember-me, password reset and a session check at launch, all on BLoC. Browsing and booking tours come next.',
+      features: ['Login with remember-me', 'Password reset', 'Session check at launch', 'Clean Architecture + BLoC base'],
+      tech: ['Flutter', 'BLoC', 'Clean Architecture'],
+      platforms: [ProjectPlatform.android, ProjectPlatform.ios],
+      accent: Color(0xFF136B85),
+      icon: 'assets/images/screens/tours/icon.png',
+      screenshots: [
+        'assets/images/screens/tours/s1.jpg',
+        'assets/images/screens/tours/s2.jpg',
+      ],
+      inProgress: true,
     ),
   ];
 
   /// Engagement types shown as chips on the "Hire me" section.
   static const List<String> engagementTypes = [
-    'Full-time · remote or Pune',
-    'Contract / freelance',
-    'Fixed-scope MVP',
-    'Code review & consulting',
+    'Full-time',
+    'Part-time',
+    'Contract',
+    'Freelance project',
+    'Remote, hybrid or on-site',
+    'Ready to join',
+  ];
+
+  /// The end-to-end strip on the "Hire me" section.
+  static const List<(String, String)> process = [
+    ('Plan', 'Requirements, scope and architecture'),
+    ('Develop', 'UI, state, APIs and native code'),
+    ('Test', 'Unit, widget and real-device checks'),
+    ('Deploy', 'Play Store, App Store and web'),
+    ('Support', 'Fixes, updates and new features'),
   ];
 
   static const String howIWork =
       'A short architecture note before code, weekly demos on real devices, tests on the critical path and a release '
-      'checklist for every store submission. Remote-first from Pune (IST), with daily overlap for EU hours and US mornings.';
+      'checklist for every store submission. Based in Pune (IST): remote, hybrid or on site, with daily overlap for EU hours and US mornings.';
 
+  /// Everything I take on in Flutter.
   static final List<Service> services = [
     Service(
-      title: 'Flutter app, end to end',
-      description:
-          'From requirement analysis and architecture to store release and post-production support, for Android, iOS and Web.',
-      icon: FontAwesomeIcons.mobileScreenButton.data,
-      color: AppColors.primary,
-      bullets: ['Clean Architecture / MVVM with BLoC or Provider', 'Unit & widget tests, build flavors, CI-ready', 'Play Store & App Store submissions'],
+      title: 'New app development',
+      description: 'Android and iOS apps from one Flutter codebase, from a new idea to a finished product.',
+      icon: Icons.phone_iphone_rounded,
+      bullets: ['MVPs, full products and new features', 'Clean Architecture or MVVM with BLoC, Provider, Riverpod or GetX', 'Role-based apps for several kinds of user'],
     ),
     Service(
-      title: 'Odoo ERP mobile integration',
-      description:
-          'Companion apps for Odoo 14 to 20: JSON-RPC / XML-RPC layer, roles from Odoo groups, offline sync and Python addons for push.',
-      icon: FontAwesomeIcons.cubes.data,
-      color: AppColors.accent,
-      bullets: ['10+ Odoo apps, 3 on the Odoo Apps Store', 'Custom addons & RPC endpoints in Python', 'odoo_network_kit as a tested transport layer'],
+      title: 'UI from Figma',
+      description: 'Your designs turned into screens that feel right on every device.',
+      icon: Icons.palette_outlined,
+      bullets: ['Responsive phone and tablet layouts', 'Dark mode, animations and custom widgets', 'Several languages, including right-to-left Arabic'],
     ),
     Service(
-      title: 'Native integrations',
-      description:
-          'VoIP (Twilio, CallKit, PushKit), BLE / IoT devices, Google Maps with background GPS, Apple Pay and Google Pay.',
+      title: 'Flutter Web',
+      description: 'Dashboards, admin consoles and websites from the same code as the app.',
+      icon: Icons.language_rounded,
+      bullets: ['Responsive from phone to wide monitor', 'Admin panels, reports and invoicing screens', 'Hosting on Firebase or GitHub Pages'],
+    ),
+    Service(
+      title: 'API and backend integration',
+      description: 'The app connected to your server, with login, live data and safe error handling.',
+      icon: Icons.cable_rounded,
+      bullets: ['REST, JSON-RPC, XML-RPC and WebSocket', 'Token and session login with secure storage', 'Offline cache, sync queues and retries'],
+    ),
+    Service(
+      title: 'Firebase and notifications',
+      description: 'Login, data, push messages and crash reports on Firebase.',
+      icon: Icons.notifications_active_outlined,
+      bullets: ['Auth, Firestore, Realtime Database and Storage', 'Push notifications with FCM and APNs', 'Crashlytics and analytics'],
+    ),
+    Service(
+      title: 'Odoo ERP mobile apps',
+      description: 'Companion apps for Odoo 14 to 20, with roles, offline work and custom addons.',
+      icon: Icons.hub_outlined,
+      bullets: ['CRM, helpdesk, fleet, healthcare and webshop apps', 'Custom addons and endpoints in Python', 'Odoo Apps Store publishing'],
+    ),
+    Service(
+      title: 'Native Android and iOS code',
+      description: 'Device features that need Kotlin or Swift behind the Flutter screens.',
       icon: Icons.memory_rounded,
-      color: AppColors.pink,
-      bullets: ['Platform channels in Kotlin & Swift', 'Foreground services, push-driven call UI', 'Real-time device streaming'],
+      bullets: ['Calls with Twilio, CallKit and PushKit', 'Bluetooth and IoT devices', 'Platform channels, custom plugins and packages'],
     ),
     Service(
-      title: 'App rescue & release engineering',
-      description:
-          'Inherited codebase, release-only crash or a store rejection? I profile, fix and ship it.',
-      icon: Icons.build_rounded,
-      color: AppColors.warning,
-      bullets: ['R8 / ProGuard, signing & provisioning', 'Shorebird OTA, flavors, performance profiling', 'DevTools-driven jank and memory fixes'],
+      title: 'Payments, maps and location',
+      description: 'Checkout, live maps and tracking built into the app.',
+      icon: Icons.map_outlined,
+      bullets: ['Apple Pay, Google Pay, cards and Razorpay', 'Google Maps, routes and turn-by-turn navigation', 'Background GPS, geofences and live tracking'],
+    ),
+    Service(
+      title: 'AI, voice and scanning',
+      description: 'Practical AI features inside a mobile app.',
+      icon: Icons.auto_awesome_outlined,
+      bullets: ['OpenAI chat, summaries and assistants', 'Speech to text, text to speech and talking avatars', 'On-device text scanning with ML Kit'],
+    ),
+    Service(
+      title: 'Testing and performance',
+      description: 'Problems found before your users find them.',
+      icon: Icons.fact_check_outlined,
+      bullets: ['Unit, widget and integration tests', 'Checks on real Android and iOS devices', 'DevTools profiling, memory and crash debugging'],
+    ),
+    Service(
+      title: 'Play Store and App Store release',
+      description: 'The full release on both stores, from a signed build to a live listing.',
+      icon: Icons.rocket_launch_outlined,
+      bullets: ['Signing, flavors, TestFlight and Play Console', 'Store listings, policy forms and rejection fixes', 'CI/CD and Shorebird over-the-air updates'],
+    ),
+    Service(
+      title: 'Upgrades, fixes and support',
+      description: 'Help with an app that is already live, including one another developer built.',
+      icon: Icons.build_outlined,
+      bullets: ['Bug fixes, crashes and slow screens', 'Flutter, SDK and package upgrades', 'Unfinished apps completed, monthly maintenance'],
     ),
   ];
 
-  // TODO: replace with real quotes (name, role, company) before deploying.
-  // Cards marked `placeholder: true` are hidden in release builds until then.
-  static const List<Testimonial> testimonials = [
-    Testimonial(
-      placeholder: true,
-      quote:
-          'Rupesh took our Odoo CRM app from a rough spec to both stores, including the native calling we thought would need a second developer.',
-      name: 'Client name',
-      role: 'Founder',
-      company: 'Company',
-    ),
-    Testimonial(
-      placeholder: true,
-      quote:
-          'Clear architecture notes, weekly demos and a release that just worked. The BLE streaming he built is still running untouched.',
-      name: 'Client name',
-      role: 'Product lead',
-      company: 'Company',
-    ),
-    Testimonial(
-      placeholder: true,
-      quote: 'He inherited a crashing release build, found the R8 issue in a day and fixed it with keep rules instead of guesswork.',
-      name: 'Colleague name',
-      role: 'Engineering manager',
-      company: 'Company',
-    ),
-  ];
+  /// Real client or colleague quotes only; the block is hidden while this is empty.
+  static const List<Testimonial> testimonials = [];
 
   /// Stores and registries where the work is live; counts derive from [projects].
   static List<PublishedChannel> get publishedWork {
@@ -775,14 +1215,14 @@ class PortfolioData {
       ),
       PublishedChannel(
         label: 'Odoo Apps Store',
-        detail: '$odoo published apps',
+        detail: '$odoo apps live',
         color: AppColors.pink,
         icon: Icons.storefront_rounded,
         projectFilter: 'Odoo Store',
       ),
       PublishedChannel(
         label: 'pub.dev',
-        detail: 'json_form_engine · 150 points',
+        detail: '150 pub points',
         color: AppColors.accent,
         icon: FontAwesomeIcons.dartLang.data,
         url: pubDev,
@@ -790,27 +1230,10 @@ class PortfolioData {
     ];
   }
 
-  static const List<Education> education = [
-    Education(
-      degree: 'B.E. Electronics & Communication Engineering',
-      institution: 'Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV), Bhopal',
-      year: '2020',
-      score: 'CGPA 7.6',
-      logo: 'assets/images/rgpv_logo.png',
-    ),
-    Education(
-      degree: 'Higher Secondary (12th)',
-      institution: 'MP Board of Secondary Education, Bhopal',
-      year: '2016',
-      score: '88%',
-      logo: 'assets/images/mp_board_logo.png',
-    ),
-    Education(
-      degree: 'Secondary (10th)',
-      institution: 'MP Board of Secondary Education, Bhopal',
-      year: '2014',
-      score: '82%',
-      logo: 'assets/images/mp_board_logo.png',
-    ),
-  ];
+  static const Education education = Education(
+    degree: 'B.E. Electronics & Communication Engineering',
+    institution: 'Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV), Bhopal',
+    year: '2020',
+    logo: 'assets/images/rgpv_logo_small.png',
+  );
 }

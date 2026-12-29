@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-import '../../core/theme/app_colors.dart';
-import 'gradient_text.dart';
 
 /// Counts from zero to [value] once it scrolls into view.
 class AnimatedCounter extends StatefulWidget {
@@ -51,18 +49,17 @@ class _AnimatedCounterState extends State<AnimatedCounter>
         builder: (_, __) {
           final raw = _anim.value * widget.value;
           final v = widget.value % 1 == 0 ? raw.round().toString() : raw.toStringAsFixed(1);
+          final text = Theme.of(context).textTheme;
           return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              GradientText(
-                '$v${widget.suffix}',
-                style: Theme.of(context).textTheme.displayMedium!.copyWith(fontSize: 40),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text('$v${widget.suffix}', style: text.displayMedium!.copyWith(fontSize: 48)),
               ),
-              const SizedBox(height: 6),
-              Text(
-                widget.label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
-              ),
+              const SizedBox(height: 4),
+              Text(widget.label, style: text.bodyMedium),
             ],
           );
         },

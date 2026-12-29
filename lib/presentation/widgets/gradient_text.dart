@@ -22,7 +22,12 @@ class GradientText extends StatelessWidget {
       shaderCallback: (bounds) => gradient.createShader(
         Rect.fromLTWH(0, 0, bounds.width, bounds.height),
       ),
-      child: Text(text, style: style, textAlign: textAlign),
+      // Tight line heights let descenders (p, j) hang below the text box, where
+      // the mask does not reach; the padding extends the mask over them.
+      child: Padding(
+        padding: EdgeInsets.only(bottom: (style?.fontSize ?? 14) * .12),
+        child: Text(text, style: style, textAlign: textAlign),
+      ),
     );
   }
 }

@@ -64,6 +64,7 @@ class Project {
     this.image,
     this.icon,
     this.screenshots = const [],
+    this.screenshotNote,
     this.inProgress = false,
     this.playStoreUrl,
     this.appStoreUrl,
@@ -77,6 +78,10 @@ class Project {
     this.problem,
     this.solution,
     this.impact,
+    this.role,
+    this.responsibilities = const [],
+    this.metrics = const [],
+    this.flagship = false,
   });
   final String title;
   final String category;
@@ -85,10 +90,14 @@ class Project {
   final List<String> features;
   final List<String> tech;
   final List<ProjectPlatform> platforms;
+  /// The app's own brand colour, used only as a backdrop behind its screens.
   final Color accent;
   final String? image;
   final String? icon;
   final List<String> screenshots;
+
+  /// One line under the gallery on where the screens come from.
+  final String? screenshotNote;
   final bool inProgress;
   final String? playStoreUrl;
   final String? appStoreUrl;
@@ -104,6 +113,18 @@ class Project {
   final String? problem;
   final String? solution;
   final String? impact;
+
+  /// What I was on this project, e.g. "Sole Flutter developer".
+  final String? role;
+
+  /// What I personally did (shown as the "my role" block).
+  final List<String> responsibilities;
+
+  /// Short facts as (value, label), at most three.
+  final List<(String, String)> metrics;
+
+  /// Shown as a large case-study row above the grid.
+  final bool flagship;
 
   bool get hasCaseStudy => problem != null && solution != null && impact != null;
 
@@ -136,13 +157,11 @@ class Education {
     required this.degree,
     required this.institution,
     required this.year,
-    required this.score,
     this.logo,
   });
   final String degree;
   final String institution;
   final String year;
-  final String score;
   final String? logo;
 }
 
@@ -159,13 +178,11 @@ class Service {
     required this.title,
     required this.description,
     required this.icon,
-    required this.color,
     required this.bullets,
   });
   final String title;
   final String description;
   final IconData icon;
-  final Color color;
   final List<String> bullets;
 }
 

@@ -3,62 +3,83 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../data/models/company_link.dart';
+import '../../data/models/contact_message.dart';
 import '../../data/models/day_stats.dart';
+import '../../data/models/visit.dart';
+import '../../services/admin_service.dart';
 import '../../services/firebase_service.dart';
-import '../../services/visitor_stats.dart';
 import '../widgets/buttons.dart';
+import '../widgets/company_links_panel.dart';
 import '../widgets/hover_card.dart';
+import '../widgets/message_list.dart';
+import '../widgets/visit_list.dart';
 
-/// Private visitor dashboard at `/admin`.
+/// Private visitor dashboard at `/admin`, behind Google sign-in.
 ///
-/// Guarded by a passphrase baked in at build time:
-/// `--dart-define=ADMIN_PASSPHRASE=…`. Without it the route shows a
-/// "not enabled" notice. This is a convenience gate, not security: the
-/// counters it shows are readable through the Firestore rules anyway, and
-/// contain no personal data (no IPs, no messages).
+/// Anyone may sign in, but firestore.rules return data only to the owner's
+/// account; others get the "cannot open" notice.
 class AdminPage extends StatefulWidget {
-  const AdminPage({super.key, this.passphrase = buildPassphrase, this.loadStats});
+  const AdminPage({super.key, this.service});
 
-  static const String buildPassphrase = String.fromEnvironment('ADMIN_PASSPHRASE');
-  static bool get isEnabled => buildPassphrase.isNotEmpty;
-
-  /// Defaults to the build-time passphrase; tests pass their own.
-  final String passphrase;
-
-  /// Stats source, defaults to [VisitorStats.fetchRecent]; tests inject data.
-  final Future<List<DayStats>> Function(int days)? loadStats;
+  /// Defaults to Firebase; tests inject a fake.
+  final AdminService? service;
 
   @override
   State<AdminPage> createState() => _AdminPageState();
 }
 
 class _AdminPageState extends State<AdminPage> {
-  final _input = TextEditingController();
-  bool _unlocked = false;
-  bool _wrong = false;
+  AdminService? _service;
+  Stream<bool>? _signedIn;
+  bool _connecting = true;
+  String? _signInError;
   int _range = 7;
   Future<List<DayStats>>? _future;
+  Stream<List<Visit>>? _visits;
+  Stream<List<CompanyLink>>? _links;
+  Stream<List<ContactMessage>>? _messages;
 
   @override
-  void dispose() {
-    _input.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _connect();
   }
 
-  void _unlock() {
-    if (_input.text == widget.passphrase) {
-      setState(() {
-        _unlocked = true;
-        _wrong = false;
-        _load();
-      });
-    } else {
-      setState(() => _wrong = true);
+  Future<void> _connect() async {
+    await FirebaseService.instance.ready;
+    if (!mounted) return;
+    setState(() {
+      _service = widget.service ?? (FirebaseService.instance.isReady ? FirebaseAdminService() : null);
+      _signedIn = _service?.signedIn;
+      _connecting = false;
+    });
+  }
+
+  Future<void> _signIn() async {
+    setState(() => _signInError = null);
+    try {
+      await _service!.signIn();
+    } catch (e) {
+      if (mounted) setState(() => _signInError = 'Sign-in did not finish: $e');
     }
   }
 
+  Future<void> _signOut() async {
+    await _service!.signOut();
+    if (mounted) setState(() => _future = null);
+  }
+
   // Always load 2× the range so the deltas compare against the previous period.
-  void _load() => _future = (widget.loadStats ?? VisitorStats.instance.fetchRecent)(_range * 2);
+  void _load() {
+    final service = _service!;
+    final f = service.stats(_range * 2);
+    _future = f;
+    f.then((_) => service.markOwner(), onError: (_) {});
+    _visits ??= service.visits();
+    _links ??= service.links();
+    _messages ??= service.messages();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -70,15 +91,29 @@ class _AdminPageState extends State<AdminPage> {
             constraints: const BoxConstraints(maxWidth: 980),
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.l),
-              child: widget.passphrase.isEmpty
-                  ? _notice('Admin page is not enabled on this build.',
-                      'Build with --dart-define=ADMIN_PASSPHRASE=… to turn it on.')
-                  : !_unlocked
-                      ? _gate(context)
-                      : !FirebaseService.instance.isReady && widget.loadStats == null
-                          ? _notice('Firebase is not configured.',
-                              'Fill lib/services/firebase_options.dart (see docs/email_alerts_setup.md).')
-                          : _dashboard(context),
+              child: _connecting
+                  ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                  : _signedIn == null
+                  ? _notice('Could not connect to Firebase.', 'Check your connection and reload the page.')
+                  : StreamBuilder<bool>(
+                      stream: _signedIn,
+                      builder: (context, snap) {
+                        if (snap.data == null) return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+                        if (snap.data == false) {
+                          _future = null;
+                          _visits = null;
+                          _links = null;
+                          _messages = null;
+                          return _notice(
+                            'Visitor stats',
+                            _signInError ?? 'Private page. Sign in with the owner\'s Google account.',
+                            action: PrimaryButton(label: 'Sign in with Google', icon: FontAwesomeIcons.unlock.data, onPressed: _signIn),
+                          );
+                        }
+                        if (_future == null) _load();
+                        return _dashboard(context);
+                      },
+                    ),
             ),
           ),
         ),
@@ -86,7 +121,7 @@ class _AdminPageState extends State<AdminPage> {
     );
   }
 
-  Widget _notice(String title, String body) => Center(
+  Widget _notice(String title, String body, {Widget? action}) => Center(
         child: HoverCard(
           lift: 0,
           padding: const EdgeInsets.all(AppSpacing.xl),
@@ -98,41 +133,8 @@ class _AdminPageState extends State<AdminPage> {
               Text(title, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
               const SizedBox(height: AppSpacing.s),
               Text(body, style: const TextStyle(color: AppColors.textSecondary), textAlign: TextAlign.center),
+              if (action != null) ...[const SizedBox(height: AppSpacing.l), action],
             ],
-          ),
-        ),
-      );
-
-  Widget _gate(BuildContext context) => Center(
-        child: HoverCard(
-          lift: 0,
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 380),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Visitor stats', style: Theme.of(context).textTheme.headlineMedium),
-                const SizedBox(height: AppSpacing.s),
-                const Text('Private page. Enter the passphrase to continue.',
-                    style: TextStyle(color: AppColors.textSecondary)),
-                const SizedBox(height: AppSpacing.l),
-                TextField(
-                  controller: _input,
-                  obscureText: true,
-                  autofocus: true,
-                  onSubmitted: (_) => _unlock(),
-                  style: const TextStyle(color: AppColors.textPrimary),
-                  decoration: InputDecoration(
-                    hintText: 'Passphrase',
-                    errorText: _wrong ? 'Wrong passphrase' : null,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.m),
-                PrimaryButton(label: 'Unlock', icon: FontAwesomeIcons.unlock.data, onPressed: _unlock),
-              ],
-            ),
           ),
         ),
       );
@@ -142,7 +144,12 @@ class _AdminPageState extends State<AdminPage> {
       future: _future,
       builder: (context, snap) {
         if (snap.hasError) {
-          return _notice('Could not load stats.', '${snap.error}');
+          final denied = '${snap.error}'.contains('permission-denied');
+          return _notice(
+            denied ? 'This Google account cannot open this page.' : 'Could not load stats.',
+            denied ? 'Sign out and use the owner\'s account.' : '${snap.error}',
+            action: OutlineButton(label: 'Sign out', onPressed: _signOut),
+          );
         }
         // FutureBuilder keeps the previous data while a new range loads, so
         // check the length too, not just hasData.
@@ -154,8 +161,12 @@ class _AdminPageState extends State<AdminPage> {
         final previous = StatsSummary(all.sublist(0, all.length - _range));
         final period = '${current.days.first.day} → ${current.days.last.day}';
 
-        return ListView(
-          children: [
+        // Not a lazy ListView: cards scrolled out of view would lose their live
+        // stream and come back stuck on "loading".
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: AppSpacing.m,
@@ -179,6 +190,7 @@ class _AdminPageState extends State<AdminPage> {
                   onPressed: () => setState(_load),
                   icon: Icon(FontAwesomeIcons.arrowsRotate.data, size: 16, color: AppColors.textSecondary),
                 ),
+                TextButton(onPressed: _signOut, child: const Text('Sign out')),
               ],
             ),
             const SizedBox(height: AppSpacing.l),
@@ -193,6 +205,41 @@ class _AdminPageState extends State<AdminPage> {
               ],
             ),
             const SizedBox(height: AppSpacing.l),
+            _Card(
+              title: 'Messages',
+              child: StreamBuilder<List<ContactMessage>>(
+                stream: _messages,
+                builder: (context, m) => m.hasError
+                    ? Text('Could not load messages: ${m.error}', style: const TextStyle(color: AppColors.pink))
+                    : MessageList(messages: m.data),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.m),
+            StreamBuilder<List<CompanyLink>>(
+              stream: _links,
+              builder: (context, links) {
+                final names = {for (final l in links.data ?? const <CompanyLink>[]) l.code: l.name};
+                return Column(children: [
+                  _Card(
+                    title: 'Recent visits',
+                    child: StreamBuilder<List<Visit>>(
+                      stream: _visits,
+                      builder: (context, v) => v.hasError
+                          ? Text('Could not load visits: ${v.error}', style: const TextStyle(color: AppColors.pink))
+                          : VisitList(visits: v.data, companyNames: names),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.m),
+                  _Card(
+                    title: 'Company links',
+                    child: links.hasError
+                        ? Text('Could not load links: ${links.error}', style: const TextStyle(color: AppColors.pink))
+                        : CompanyLinksPanel(links: links.data, onAdd: _service!.addLink, onRemove: _service!.removeLink),
+                  ),
+                ]);
+              },
+            ),
+            const SizedBox(height: AppSpacing.m),
             _Card(
               title: 'Daily views · uniques',
               child: _TrendChart(current.days),
@@ -215,11 +262,12 @@ class _AdminPageState extends State<AdminPage> {
             const SizedBox(height: AppSpacing.l),
             const Text(
               'Counted first-party in Firestore (stats/<day>, IST days). Uniques = one per browser per day via '
-              'localStorage. Contact messages themselves are in the Firebase console → Firestore → messages.',
+              'localStorage. Visits from a browser that opened this page are not counted.',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12.5),
             ),
             const SizedBox(height: AppSpacing.l),
           ],
+          ),
         );
       },
     );

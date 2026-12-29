@@ -19,7 +19,9 @@ class UrlUtils {
   static Future<void> openResume() {
     FirebaseService.instance.logEvent('resume_click');
     VisitorStats.instance.recordResumeClick();
-    return open(PortfolioData.resumeUrl);
+    // Flutter web serves bundled files under an extra `assets/` folder, relative
+    // to the base href (which differs between GitHub Pages and Firebase).
+    return open(Uri.base.resolve('assets/${PortfolioData.resumeAsset}').toString());
   }
 
   static Future<void> email(String address, {String? subject, String? body}) {

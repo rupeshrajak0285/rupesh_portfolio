@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
-import '../data/models/day_stats.dart';
 import 'browser_info.dart';
+import 'company_links.dart';
 import 'firebase_service.dart';
 
 /// Lightweight first-party visitor counter.
@@ -46,12 +46,49 @@ class VisitorStats {
     ];
   }
 
-  /// Reads the last [count] days for the admin page (needs `allow read` on
-  /// `stats` in firestore.rules). Missing days come back as empty rows.
-  Future<List<DayStats>> fetchRecent(int count) async {
-    final ids = lastDayIds(count);
-    final docs = await FirebaseService.instance.fetchStats(ids);
-    return [for (var i = 0; i < ids.length; i++) DayStats.fromMap(ids[i], docs[i])];
+  /// Set in the browser where the owner opened `/admin`: their own visits are
+  /// not counted. web/cv/index.html checks the same key.
+  static const String ownerKey = 'rp_owner';
+  static bool get isOwner => BrowserInfo.storageGet(ownerKey) != null;
+
+  /// One line in the visit log: when, from where, on what kind of device.
+  /// No name, e-mail or IP address.
+  Future<void> logVisit(String event, {bool returning = false}) async {
+    await FirebaseService.instance.ready;
+    if (isOwner || !FirebaseService.instance.isReady) return;
+    final link = CompanyLinks.visitCode;
+    final zone = BrowserInfo.timeZone;
+    await Future.wait([
+      FirebaseService.instance.addVisit({
+        'event': event,
+        'source': referrerKey(BrowserInfo.referrer),
+        'device': deviceLabel(BrowserInfo.userAgent),
+        'zone': zone.length > 60 ? '' : zone,
+        'returning': returning,
+        if (link != null) 'link': link,
+      }),
+      if (link != null)
+        FirebaseService.instance.bumpLink(link, event == 'resume' ? 'resumeOpens' : 'portfolioViews', dayId()),
+    ]);
+  }
+
+  /// `Mobile · Chrome` from a user-agent string; web/cv/index.html does the same.
+  static String deviceLabel(String ua) {
+    final kind = RegExp('iPad|Tablet').hasMatch(ua)
+        ? 'Tablet'
+        : RegExp('Mobi|Android|iPhone').hasMatch(ua)
+            ? 'Mobile'
+            : 'Desktop';
+    final browser = ua.contains('Edg')
+        ? 'Edge'
+        : RegExp('Firefox|FxiOS').hasMatch(ua)
+            ? 'Firefox'
+            : RegExp('Chrome|CriOS').hasMatch(ua)
+                ? 'Chrome'
+                : ua.contains('Safari')
+                    ? 'Safari'
+                    : 'Other';
+    return '$kind · $browser';
   }
 
   DocumentReference<Map<String, dynamic>> get _today =>
@@ -59,8 +96,10 @@ class VisitorStats {
 
   /// Call once per page load, after Firebase is ready. Fire-and-forget.
   Future<void> recordPageView() async {
-    if (_pageViewSent || !FirebaseService.instance.isReady) return;
+    if (_pageViewSent) return;
     _pageViewSent = true;
+    await FirebaseService.instance.ready;
+    if (!FirebaseService.instance.isReady) return;
 
     final day = dayId();
     final seenKey = 'rp_seen_$day';
@@ -74,12 +113,13 @@ class VisitorStats {
       'referrers': {referrerKey(BrowserInfo.referrer): FieldValue.increment(1)},
       'updatedAt': FieldValue.serverTimestamp(),
     };
-    await _merge(data);
+    await Future.wait([_merge(data), logVisit('portfolio', returning: _returning)]);
   }
 
   /// Counts a section as viewed at most once per session (home is implied).
   Future<void> recordSection(String section) async {
     if (section == 'home' || !_sectionsThisSession.add(section)) return;
+    await FirebaseService.instance.ready;
     if (!FirebaseService.instance.isReady) return;
     await _merge({
       'day': dayId(),
@@ -88,11 +128,12 @@ class VisitorStats {
     });
   }
 
-  Future<void> recordResumeClick() => _bump('resumeClicks');
+  Future<void> recordResumeClick() => Future.wait([_bump('resumeClicks'), logVisit('resume', returning: _returning)]);
 
   Future<void> recordContactSubmission() => _bump('contactSubmissions');
 
   Future<void> _bump(String field) async {
+    await FirebaseService.instance.ready;
     if (!FirebaseService.instance.isReady) return;
     await _merge({
       'day': dayId(),
@@ -102,12 +143,21 @@ class VisitorStats {
   }
 
   Future<void> _merge(Map<String, dynamic> data) async {
+    if (isOwner) return;
     try {
       await _today.set(data, SetOptions(merge: true));
     } catch (e) {
       debugPrint('[Stats] write failed: $e');
     }
   }
+
+  /// Whether this browser had opened the site before this page load.
+  late final bool _returning = () {
+    const key = 'rp_visited';
+    final before = BrowserInfo.storageGet(key) != null;
+    BrowserInfo.storageSet(key, '1');
+    return before;
+  }();
 
   /// Writes the flag and reports whether it stuck; a blocked localStorage
   /// returns false so we never count the same browser as unique twice.

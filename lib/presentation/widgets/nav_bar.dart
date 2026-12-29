@@ -1,8 +1,5 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -10,80 +7,189 @@ import '../../core/utils/responsive.dart';
 import '../../core/utils/url_utils.dart';
 import '../../data/portfolio_data.dart';
 import '../providers/nav_provider.dart';
+import '../sections/hero_section.dart' show AvailabilityLine;
 import 'buttons.dart';
 import 'pressable.dart';
 
+/// Floating bar: name on the left, sections in the middle, actions on the right.
 class NavBar extends StatelessWidget {
-  const NavBar({super.key, required this.onMenuTap});
+  const NavBar({super.key, required this.onMenuTap, required this.onSearch});
   final VoidCallback onMenuTap;
+  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) {
-    // Only the pieces that depend on scroll state listen to it; the progress
-    // bar below has its own selector so per-frame scroll ticks stay cheap.
-    final scrolled = context.select((NavProvider n) => n.scrolled);
     final nav = context.read<NavProvider>();
+    final width = MediaQuery.sizeOf(context).width;
     final isDesktop = Responsive.isDesktop(context);
-    final compact = MediaQuery.sizeOf(context).width < 1400;
+    final logo = _Pill(
+      padding: const EdgeInsets.fromLTRB(7, 7, 18, 7),
+      child: _Logo(onTap: () => nav.scrollTo(NavSection.home), subtitle: width >= 1280),
+    );
 
-    final bar = AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      height: scrolled ? 68 : 84,
-      decoration: BoxDecoration(
-        color: scrolled ? AppColors.background.withValues(alpha: .72) : Colors.transparent,
-        border: Border(bottom: BorderSide(color: scrolled ? AppColors.border : Colors.transparent)),
-      ),
-      child: Column(
-        children: [
-          Expanded(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: Responsive.horizontalPadding(context)),
-                  child: Row(
-                    children: [
-                      _Logo(onTap: () => nav.scrollTo(NavSection.home)),
-                      const Spacer(),
-                      if (isDesktop) ...[
-                        for (final s in NavSection.values)
-                          if (!compact || s.essential) _NavItem(section: s, compact: compact),
-                        const SizedBox(width: 16),
-                        OutlineButton(
-                          label: 'Resume',
-                          icon: FontAwesomeIcons.fileArrowDown.data,
-                          onPressed: () => UrlUtils.openResume(),
-                        ),
-                        const SizedBox(width: 8),
-                        PrimaryButton(
-                          label: "Let's Talk",
-                          onPressed: () => nav.openContactForm(),
-                        ),
-                      ] else
-                        IconButton(
-                          onPressed: onMenuTap,
-                          tooltip: 'Menu',
-                          icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary, size: 28),
-                        ),
-                    ],
-                  ),
+    return Stack(
+      children: [
+        // Fades the page out behind the pills.
+        const Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xF209090B), Color(0xCC09090B), Color(0x0009090B)],
+                  stops: [0, .6, 1],
                 ),
               ),
             ),
           ),
-          const _ProgressBar(),
-        ],
-      ),
-    );
-
-    // The blur is only worth paying for once content scrolls under the bar.
-    if (!scrolled) return bar;
-    return ClipRect(
-      child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16), child: bar),
+        ),
+        const _ProgressBar(),
+        Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: Responsive.maxContentWidth),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(Responsive.horizontalPadding(context), 16, Responsive.horizontalPadding(context), 22),
+              child: isDesktop
+                  // Equal sides keep the middle centred; each part shrinks if it must.
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: logo),
+                        ),
+                        Flexible(
+                          flex: 6,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _Pill(
+                              padding: const EdgeInsets.all(6),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  for (final s in NavSection.values)
+                                    if (s.inBar(compact: width < 1500)) _NavItem(section: s),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          flex: 3,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: _Pill(
+                              padding: const EdgeInsets.all(6),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (width >= 1280) _SearchButton(onTap: onSearch),
+                                  _TextAction(label: 'Resume', onTap: UrlUtils.openResume),
+                                  _TextAction(label: "Let's talk", filled: true, onTap: () => nav.openContactForm()),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Flexible(
+                          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: logo),
+                        ),
+                        const SizedBox(width: 12),
+                        _Pill(
+                          padding: const EdgeInsets.all(3),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _SearchButton(onTap: onSearch),
+                              IconButton(
+                                onPressed: onMenuTap,
+                                tooltip: 'Menu',
+                                icon: const Icon(Icons.menu_rounded, color: AppColors.textPrimary, size: 24),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
 
+class _Pill extends StatelessWidget {
+  const _Pill({required this.child, required this.padding});
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: padding,
+    decoration: BoxDecoration(
+      color: const Color(0xF5111114),
+      borderRadius: BorderRadius.circular(999),
+      border: Border.all(color: AppColors.borderStrong),
+      boxShadow: const [BoxShadow(color: Color(0x59000000), blurRadius: 24, offset: Offset(0, 8))],
+    ),
+    child: child,
+  );
+}
+
+class _SearchButton extends StatelessWidget {
+  const _SearchButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final apple = switch (Theme.of(context).platform) {
+      TargetPlatform.macOS || TargetPlatform.iOS => true,
+      _ => false,
+    };
+    return IconButton(
+      onPressed: onTap,
+      tooltip: 'Search (${apple ? '⌘K' : 'Ctrl K'})',
+      icon: const Icon(Icons.search_rounded, color: AppColors.textPrimary, size: 21),
+    );
+  }
+}
+
+class _TextAction extends StatelessWidget {
+  const _TextAction({required this.label, required this.onTap, this.filled = false});
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    onTap: onTap,
+    semanticLabel: label,
+    ringRadius: 999,
+    builder: (context, s) => AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+      decoration: BoxDecoration(
+        color: filled ? (s.highlighted ? AppColors.secondary : AppColors.primary) : (s.highlighted ? AppColors.surfaceElevated : Colors.transparent),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(color: filled ? AppColors.onPrimary : AppColors.textPrimary, fontWeight: filled ? FontWeight.w700 : FontWeight.w600, fontSize: 14.5),
+      ),
+    ),
+  );
+}
+
+/// Reading progress along the top edge of the window.
 class _ProgressBar extends StatelessWidget {
   const _ProgressBar();
 
@@ -96,7 +202,7 @@ class _ProgressBar extends StatelessWidget {
         alignment: Alignment.centerLeft,
         child: FractionallySizedBox(
           widthFactor: progress,
-          child: const DecoratedBox(decoration: BoxDecoration(gradient: AppColors.heroGradient)),
+          child: const ColoredBox(color: AppColors.primary, child: SizedBox.expand()),
         ),
       ),
     );
@@ -104,36 +210,37 @@ class _ProgressBar extends StatelessWidget {
 }
 
 class _Logo extends StatelessWidget {
-  const _Logo({required this.onTap});
+  const _Logo({required this.onTap, required this.subtitle});
   final VoidCallback onTap;
+  final bool subtitle;
 
   @override
   Widget build(BuildContext context) {
     return Pressable(
       onTap: onTap,
-      semanticLabel: 'Home',
-      ringRadius: 11,
+      semanticLabel: '${PortfolioData.name}, back to top',
+      ringRadius: 999,
       builder: (context, s) => Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(
-              gradient: AppColors.primaryGradient,
-              borderRadius: BorderRadius.circular(11),
-              boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: s.highlighted ? .6 : .4), blurRadius: 16)],
-            ),
+            decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: const Text('R', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20)),
+            child: Text(
+              'RR',
+              textScaler: TextScaler.noScaling,
+              style: Theme.of(context).textTheme.titleLarge!.copyWith(color: AppColors.onPrimary, fontWeight: FontWeight.w700, fontSize: 15),
+            ),
           ),
-          const SizedBox(width: 12),
-          Text.rich(
-            TextSpan(children: [
-              const TextSpan(text: '<', style: TextStyle(color: AppColors.primary)),
-              const TextSpan(text: 'Rupesh'),
-              const TextSpan(text: ' />', style: TextStyle(color: AppColors.primary)),
-            ]),
-            style: GoogleFonts.jetBrainsMono(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+          const SizedBox(width: 11),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(PortfolioData.name, style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 15.5, height: 1.2)),
+              if (subtitle) const Text(PortfolioData.role, style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5, height: 1.3)),
+            ],
           ),
         ],
       ),
@@ -142,9 +249,8 @@ class _Logo extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({required this.section, required this.compact});
+  const _NavItem({required this.section});
   final NavSection section;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -153,36 +259,16 @@ class _NavItem extends StatelessWidget {
     return Pressable(
       onTap: () => nav.scrollTo(section),
       semanticLabel: section.label,
-      ringRadius: 8,
-      builder: (context, s) {
-        final highlighted = active || s.highlighted;
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: compact ? 10 : 14, vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 200),
-                style: TextStyle(
-                  color: highlighted ? AppColors.textPrimary : AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: compact ? 14 : 14.5,
-                  fontFamily: Theme.of(context).textTheme.bodyMedium?.fontFamily,
-                ),
-                child: Text(section.label),
-              ),
-              const SizedBox(height: 4),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOut,
-                height: 2,
-                width: active ? 18 : (s.highlighted ? 10 : 0),
-                decoration: BoxDecoration(gradient: AppColors.primaryGradient, borderRadius: BorderRadius.circular(2)),
-              ),
-            ],
-          ),
-        );
-      },
+      ringRadius: 999,
+      builder: (context, s) => AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+        decoration: BoxDecoration(color: active ? AppColors.surfaceElevated : Colors.transparent, borderRadius: BorderRadius.circular(999)),
+        child: Text(
+          section.label,
+          style: TextStyle(color: active || s.highlighted ? AppColors.textPrimary : AppColors.textSecondary, fontWeight: FontWeight.w600, fontSize: 14.5),
+        ),
+      ),
     );
   }
 }
@@ -217,16 +303,7 @@ class MobileMenu extends StatelessWidget {
             ),
             const Divider(color: AppColors.border, height: 1),
             const SizedBox(height: 8),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 8, 28, 8),
-              child: Row(
-                children: [
-                  Container(width: 8, height: 8, decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle)),
-                  const SizedBox(width: 8),
-                  const Text(PortfolioData.availability, style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w600, fontSize: 13)),
-                ],
-              ),
-            ),
+            const Padding(padding: EdgeInsets.fromLTRB(28, 8, 28, 8), child: AvailabilityLine()),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.zero,
@@ -236,11 +313,7 @@ class MobileMenu extends StatelessWidget {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 28),
                       title: Text(
                         s.label,
-                        style: TextStyle(
-                          color: nav.active == s ? AppColors.secondary : AppColors.textPrimary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 17,
-                        ),
+                        style: TextStyle(color: nav.active == s ? AppColors.primary : AppColors.textPrimary, fontWeight: FontWeight.w600, fontSize: 17),
                       ),
                       onTap: () {
                         Navigator.of(context).pop();
@@ -255,14 +328,12 @@ class MobileMenu extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  PrimaryButton(
-                    label: 'Download Resume',
-                    icon: FontAwesomeIcons.fileArrowDown.data,
-                    onPressed: () => UrlUtils.openResume(),
-                  ),
+                  PrimaryButton(label: 'Download Resume', icon: FontAwesomeIcons.fileArrowDown.data, onPressed: () => UrlUtils.openResume()),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 4,
+                runSpacing: 8,
                     children: [
                       for (final s in PortfolioData.socials)
                         Padding(

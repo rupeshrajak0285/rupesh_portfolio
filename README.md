@@ -1,18 +1,16 @@
 # Rupesh Rajak · Portfolio
 
-Senior Flutter Developer portfolio built with **Flutter Web** and **Firebase**.
-Live (GitHub Pages): https://rupeshrajak0285.github.io/rupesh_portfolio/  
-Firebase Hosting target: https://rupeshflutter.web.app (deploy with `./deploy.sh` from the Firebase account that owns the project)
+Flutter Developer portfolio built with **Flutter Web** and **Firebase**.
+Live (GitHub Pages): https://rupeshrajak0285.github.io/rupesh_portfolio/
 
 ## Features
-- Fully responsive (mobile / tablet / desktop) with a single codebase
-- Animated particle constellation background with pointer parallax
-- Typewriter hero, 3D-tilt profile, floating badges, scroll-reveal sections
-- Smooth section navigation with active-link tracking and scroll progress bar
-- Filterable project grid with store badges and detail dialogs
-- Expandable experience timeline, animated stat counters
-- Contact form saved to Cloud Firestore (falls back to `mailto:` when Firebase is not configured)
-- Firebase Analytics events, SEO meta tags, HTML loading splash
+- Full-width, responsive layout from phone to large monitor
+- Interactive project showcase, filterable project grid and case-study dialogs
+- Engineering section: how calling, live GPS and a six-role app are built
+- Work experience, skills, services and contact form
+- Search with Ctrl / Cmd + K and shareable project links
+- Contact form saved to Cloud Firestore (falls back to `mailto:`)
+- Widget tests that check every section for overflow at ten screen widths
 
 ## Structure
 ```
@@ -25,9 +23,9 @@ lib/
 
 ## Firebase setup (one-time)
 ```bash
-firebase login                      # account that owns the rupeshflutter project
+firebase login                      # account that owns the rupeshflutter-1d43a project
 dart pub global activate flutterfire_cli
-flutterfire configure --project=rupeshflutter --platforms=web
+flutterfire configure --project=rupeshflutter-1d43a --platforms=web
 ```
 That regenerates `lib/services/firebase_options.dart` with real keys. Then enable **Firestore** in the console and deploy the rules in `firestore.rules`.
 

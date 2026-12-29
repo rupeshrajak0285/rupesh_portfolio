@@ -2,29 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 
+/// Neutral label. A [color] other than the default tints it, for status only.
 class TagChip extends StatelessWidget {
-  const TagChip(this.label, {super.key, this.color = AppColors.primary, this.small = false});
+  const TagChip(this.label, {super.key, this.color, this.small = false});
   final String label;
-  final Color color;
+  final Color? color;
   final bool small;
 
   @override
   Widget build(BuildContext context) {
+    final c = color;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: small ? 10 : 14, vertical: small ? 5 : 8),
+      padding: EdgeInsets.symmetric(horizontal: small ? 10 : 13, vertical: small ? 5 : 7),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: .35)),
+        color: c?.withValues(alpha: .1) ?? AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: c?.withValues(alpha: .35) ?? AppColors.border),
       ),
       child: Text(
         label,
-        style: TextStyle(
-          color: color.computeLuminance() > .5 ? color : Color.lerp(color, Colors.white, .35),
-          fontSize: small ? 12 : 13,
-          fontWeight: FontWeight.w600,
-          letterSpacing: .2,
-        ),
+        style: TextStyle(color: c ?? AppColors.textSecondary, fontSize: small ? 12.5 : 13.5, fontWeight: FontWeight.w500, height: 1.3),
       ),
     );
   }

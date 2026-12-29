@@ -1,11 +1,11 @@
 {
-  "name": "Rupesh Rajak · Senior Flutter Developer",
+  "name": "Rupesh Rajak · Flutter Developer",
   "short_name": "Rupesh Rajak",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#07080D",
-  "theme_color": "#6C63FF",
-  "description": "Portfolio of Rupesh Rajak, Senior Flutter Developer.",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "description": "Portfolio of Rupesh Rajak, Flutter Developer.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

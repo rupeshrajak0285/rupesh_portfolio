@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/responsive.dart';
+import '../../data/portfolio_data.dart';
+import '../../services/project_links.dart';
 import '../providers/nav_provider.dart';
 import '../sections/about_section.dart';
 import '../sections/contact_section.dart';
-import '../sections/education_section.dart';
+import '../sections/engineering_section.dart';
 import '../sections/experience_section.dart';
 import '../sections/footer_section.dart';
 import '../sections/hero_section.dart';
+import '../sections/overview_section.dart';
 import '../sections/projects_section.dart';
 import '../sections/services_section.dart';
 import '../sections/skills_section.dart';
+import '../widgets/command_palette.dart';
 import '../widgets/deferred_build.dart';
 import '../widgets/nav_bar.dart';
-import '../widgets/particle_background.dart';
+import '../widgets/page_backdrop.dart';
 import '../widgets/pressable.dart';
 
 class HomePage extends StatefulWidget {
@@ -33,25 +37,47 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     final nav = context.read<NavProvider>();
     nav.scrollController.addListener(nav.onScroll);
+    HardwareKeyboard.instance.addHandler(_onKey);
+    // A shared project link (`/?project=…`) opens straight on its case study.
+    final linked = ProjectLinks.takeFrom(PortfolioData.projects);
+    if (linked != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) openProject(context, linked);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
+    super.dispose();
+  }
+
+  void _openSearch() => CommandPalette.show(context, context.read<NavProvider>());
+
+  bool _onKey(KeyEvent e) {
+    final keys = HardwareKeyboard.instance;
+    if (e is! KeyDownEvent || e.logicalKey != LogicalKeyboardKey.keyK) return false;
+    if (!keys.isControlPressed && !keys.isMetaPressed) return false;
+    // Not on top of another dialog; still handled, so the browser stays put.
+    if (ModalRoute.of(context)?.isCurrent ?? false) _openSearch();
+    return true;
   }
 
   @override
   Widget build(BuildContext context) {
     final nav = context.read<NavProvider>();
-    // Fewer constellation nodes on small screens: the painter is O(n²).
-    final particles = Responsive.value(context, mobile: 22, tablet: 36, desktop: 55);
 
     // Sections below the fold are built one frame apart so the first paint
     // only lays out the hero; nav keys live on the sections themselves.
-    Widget deferred(int frame, double height, Widget child) =>
-        DeferredBuild(frames: frame, placeholderHeight: height, child: child);
+    Widget deferred(int frame, double height, Widget child) => DeferredBuild(frames: frame, placeholderHeight: height, child: child);
 
     return Scaffold(
       key: _scaffoldKey,
       endDrawer: const MobileMenu(),
       body: Stack(
         children: [
-          Positioned.fill(child: RepaintBoundary(child: ParticleBackground(count: particles))),
+          const Positioned.fill(child: RepaintBoundary(child: PageBackdrop())),
           Positioned.fill(
             child: Scrollbar(
               controller: nav.scrollController,
@@ -60,13 +86,14 @@ class _HomePageState extends State<HomePage> {
                 child: Column(
                   children: [
                     HeroSection(sectionKey: nav.keys[NavSection.home]!),
-                    deferred(1, 900, AboutSection(sectionKey: nav.keys[NavSection.about]!)),
-                    deferred(2, 900, SkillsSection(sectionKey: nav.keys[NavSection.skills]!)),
-                    deferred(3, 1200, ExperienceSection(sectionKey: nav.keys[NavSection.experience]!)),
-                    deferred(4, 2400, ProjectsSection(sectionKey: nav.keys[NavSection.projects]!)),
-                    deferred(5, 1100, ServicesSection(sectionKey: nav.keys[NavSection.services]!)),
-                    deferred(6, 600, EducationSection(sectionKey: nav.keys[NavSection.education]!)),
-                    deferred(7, 900, ContactSection(sectionKey: nav.keys[NavSection.contact]!)),
+                    const OverviewSection(),
+                    deferred(1, 2400, ProjectsSection(sectionKey: nav.keys[NavSection.projects]!)),
+                    deferred(2, 1400, ExperienceSection(sectionKey: nav.keys[NavSection.experience]!)),
+                    deferred(3, 800, SkillsSection(sectionKey: nav.keys[NavSection.skills]!)),
+                    deferred(4, 1800, ServicesSection(sectionKey: nav.keys[NavSection.services]!)),
+                    deferred(5, 1300, EngineeringSection(sectionKey: nav.keys[NavSection.engineering]!)),
+                    deferred(6, 900, AboutSection(sectionKey: nav.keys[NavSection.about]!)),
+                    deferred(7, 800, ContactSection(sectionKey: nav.keys[NavSection.contact]!)),
                     deferred(8, 240, const FooterSection()),
                   ],
                 ),
@@ -77,7 +104,7 @@ class _HomePageState extends State<HomePage> {
             top: 0,
             left: 0,
             right: 0,
-            child: NavBar(onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer()),
+            child: NavBar(onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(), onSearch: _openSearch),
           ),
           const _BackToTop(),
         ],
@@ -113,12 +140,8 @@ class _BackToTop extends StatelessWidget {
                 width: 48,
                 height: 48,
                 transform: Matrix4.translationValues(0, s.highlighted ? -3 : 0, 0),
-                decoration: BoxDecoration(
-                  gradient: AppColors.primaryGradient,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: s.highlighted ? .6 : .45), blurRadius: 24)],
-                ),
-                child: const Icon(Icons.keyboard_arrow_up_rounded, color: Colors.white, size: 28),
+                decoration: BoxDecoration(color: s.highlighted ? AppColors.secondary : AppColors.primary, shape: BoxShape.circle),
+                child: const Icon(Icons.keyboard_arrow_up_rounded, color: AppColors.onPrimary, size: 28),
               ),
             ),
           ),

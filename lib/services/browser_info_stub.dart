@@ -6,6 +6,7 @@ class BrowserInfo {
   static String get pageUrl => '';
   static String get userAgent => 'non-web';
   static String get referrer => '';
+  static String get timeZone => '';
 
   static String? storageGet(String key) => _memory[key];
   static void storageSet(String key, String value) => _memory[key] = value;

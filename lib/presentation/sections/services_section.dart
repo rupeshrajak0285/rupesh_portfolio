@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -13,8 +12,9 @@ import '../../data/portfolio_data.dart';
 import '../../services/firebase_service.dart';
 import '../providers/nav_provider.dart';
 import '../widgets/buttons.dart';
-import '../widgets/glow_blob.dart';
+import '../widgets/equal_grid.dart';
 import '../widgets/hover_card.dart';
+import '../widgets/project/project_parts.dart' show CheckItem;
 import '../widgets/reveal.dart';
 import '../widgets/section_container.dart';
 import '../widgets/section_header.dart';
@@ -24,72 +24,40 @@ import '../widgets/tag_chip.dart';
 /// sample testimonial cards in a release build.
 const bool _showPlaceholders = kDebugMode || bool.fromEnvironment('SHOW_PLACEHOLDER_TESTIMONIALS');
 
-/// "Hire me": services, how I work, CTAs and testimonials.
+/// What I take on, how a project runs, the hire CTA and testimonials.
 class ServicesSection extends StatelessWidget {
   const ServicesSection({super.key, required this.sectionKey});
   final Key sectionKey;
 
   @override
   Widget build(BuildContext context) {
-    final columns = Responsive.value(context, mobile: 1, tablet: 2, desktop: 4);
     final isMobile = Responsive.isMobile(context);
     final testimonials = PortfolioData.testimonials.where((t) => !t.placeholder || _showPlaceholders).toList();
 
     return SectionContainer(
       sectionKey: sectionKey,
-      background: Stack(
-        children: [
-          Positioned(top: 40, left: -240, child: GlowBlob(color: AppColors.accent, size: 560, opacity: .12)),
-          Positioned(bottom: -120, right: -200, child: GlowBlob(color: AppColors.navy, size: 620, opacity: .4)),
-        ],
-      ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const SectionHeader(
-            eyebrow: 'hire me',
-            title: 'Available for senior Flutter roles and freelance projects',
-            subtitle: 'Four ways I can help, from a green-field app to a release that refuses to ship.',
+            eyebrow: 'Services',
+            title: 'Everything your Flutter app needs, from one developer',
+            subtitle: 'Development, testing, store release and support. Full-time, contract or freelance, for a new app or one that is already live.',
           ),
+          const SizedBox(height: AppSpacing.xxl),
+          EqualGrid(
+            columns: Responsive.value(context, mobile: 1, tablet: 2, desktop: 3, wide: 4),
+            children: [for (final s in PortfolioData.services) _ServiceCard(service: s)],
+          ),
+          const SizedBox(height: AppSpacing.section),
+          Text('How a project runs', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: AppSpacing.l),
-          Reveal(
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpacing.s,
-              runSpacing: AppSpacing.s,
-              children: [for (final e in PortfolioData.engagementTypes) TagChip(e, color: AppColors.success)],
-            ),
-          ),
+          const _ProcessStrip(),
           const SizedBox(height: AppSpacing.xxl),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const gap = AppSpacing.m;
-              final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
-              return Wrap(
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (var i = 0; i < PortfolioData.services.length; i++)
-                    SizedBox(
-                      width: width,
-                      child: Reveal(
-                        delay: Duration(milliseconds: 80 * (i % columns)),
-                        child: _ServiceCard(service: PortfolioData.services[i]),
-                      ),
-                    ),
-                ],
-              );
-            },
-          ),
-          const SizedBox(height: AppSpacing.xxl),
-          Reveal(child: _HowIWorkBanner(compact: isMobile)),
+          _HowIWorkBanner(compact: isMobile),
           if (testimonials.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.section),
-            Reveal(
-              child: Text(
-                '// kind_words',
-                style: GoogleFonts.jetBrainsMono(color: AppColors.primary, fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-            ),
+            Text('What people say', style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: AppSpacing.m),
             LayoutBuilder(
               builder: (context, constraints) {
@@ -120,6 +88,35 @@ class ServicesSection extends StatelessWidget {
   }
 }
 
+/// Plan, develop, test, deploy, support: a row on wide screens, a list on phones.
+class _ProcessStrip extends StatelessWidget {
+  const _ProcessStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return EqualGrid(
+      columns: Responsive.value(context, mobile: 1, tablet: 3, desktop: 5),
+      gap: AppSpacing.l,
+      children: [
+        for (final (i, (title, detail)) in PortfolioData.process.indexed)
+          Container(
+            padding: const EdgeInsets.only(top: AppSpacing.m),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.primary, width: 2))),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${i + 1}. $title', style: text.titleLarge!.copyWith(fontSize: 19)),
+                const SizedBox(height: AppSpacing.xs),
+                Text(detail, style: text.bodyMedium),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
 class _ServiceCard extends StatelessWidget {
   const _ServiceCard({required this.service});
   final Service service;
@@ -127,9 +124,9 @@ class _ServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = service;
+    final text = Theme.of(context).textTheme;
     return HoverCard(
-      glow: s.color,
-      padding: const EdgeInsets.all(AppSpacing.l),
+      padding: const EdgeInsets.all(26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -137,29 +134,18 @@ class _ServiceCard extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: s.color.withValues(alpha: .14),
+              color: AppColors.surfaceElevated,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: s.color.withValues(alpha: .35)),
+              border: Border.all(color: AppColors.borderStrong),
             ),
-            child: Icon(s.icon, size: 20, color: s.color),
+            child: Icon(s.icon, size: 22, color: AppColors.primary),
           ),
-          const SizedBox(height: AppSpacing.m),
-          Text(s.title, style: Theme.of(context).textTheme.titleLarge!.copyWith(fontSize: 19)),
+          const SizedBox(height: 18),
+          Text(s.title, style: text.titleLarge!.copyWith(fontSize: 21)),
           const SizedBox(height: AppSpacing.s),
-          Text(s.description, style: Theme.of(context).textTheme.bodyMedium!.copyWith(fontSize: 14)),
-          const SizedBox(height: AppSpacing.m),
-          for (final b in s.bullets)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.s),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(padding: const EdgeInsets.only(top: 4), child: Icon(FontAwesomeIcons.check.data, size: 12, color: s.color)),
-                  const SizedBox(width: AppSpacing.s),
-                  Expanded(child: Text(b, style: const TextStyle(color: AppColors.textPrimary, fontSize: 13.5, height: 1.5))),
-                ],
-              ),
-            ),
+          Text(s.description, style: text.bodyMedium!.copyWith(fontSize: 15.5)),
+          const SizedBox(height: 18),
+          for (final b in s.bullets) CheckItem(b, fontSize: 15),
         ],
       ),
     );
@@ -174,24 +160,29 @@ class _HowIWorkBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final nav = context.read<NavProvider>();
     final text = Column(
-      crossAxisAlignment: compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('How I work', style: Theme.of(context).textTheme.titleLarge),
+        Text('Have a role or a project in mind?', style: Theme.of(context).textTheme.headlineMedium),
         const SizedBox(height: AppSpacing.s),
         Text(
           PortfolioData.howIWork,
-          textAlign: compact ? TextAlign.center : TextAlign.start,
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: Theme.of(context).textTheme.bodyLarge,
+        ),
+        const SizedBox(height: AppSpacing.m),
+        Wrap(
+          spacing: AppSpacing.s,
+          runSpacing: AppSpacing.s,
+          children: [for (final e in PortfolioData.engagementTypes) TagChip(e)],
         ),
       ],
     );
     final actions = Wrap(
-      alignment: compact ? WrapAlignment.center : WrapAlignment.end,
+      alignment: compact ? WrapAlignment.start : WrapAlignment.end,
       spacing: AppSpacing.m,
       runSpacing: AppSpacing.m,
       children: [
         PrimaryButton(
-          label: 'Start a project',
+          label: 'Hire me',
           icon: FontAwesomeIcons.paperPlane.data,
           onPressed: () {
             FirebaseService.instance.logEvent('hire_cta', {'source': 'services'});
@@ -209,17 +200,12 @@ class _HowIWorkBanner extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(compact ? AppSpacing.l : AppSpacing.xl),
       decoration: BoxDecoration(
+        color: AppColors.surfaceElevated,
         borderRadius: BorderRadius.circular(AppSpacing.radius),
-        border: Border.all(color: AppColors.primary.withValues(alpha: .35)),
-        gradient: LinearGradient(
-          colors: [AppColors.navy.withValues(alpha: .35), AppColors.surface.withValues(alpha: .8)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: .15), blurRadius: 48, offset: const Offset(0, 16))],
+        border: Border.all(color: AppColors.borderStrong),
       ),
       child: compact
-          ? Column(children: [text, const SizedBox(height: AppSpacing.l), actions])
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, const SizedBox(height: AppSpacing.l), actions])
           : Row(
               children: [
                 Expanded(flex: 7, child: text),
@@ -259,14 +245,14 @@ class _TestimonialCard extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(gradient: AppColors.primaryGradient, borderRadius: BorderRadius.circular(12)),
+                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(12)),
                 clipBehavior: Clip.antiAlias,
                 child: t.avatar != null
                     ? Image.asset(t.avatar!, fit: BoxFit.cover)
                     : Center(
                         child: Text(
                           t.name.isEmpty ? '?' : t.name.substring(0, 1),
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: AppColors.onPrimary, fontWeight: FontWeight.w700),
                         ),
                       ),
               ),

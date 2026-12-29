@@ -8,8 +8,8 @@ class Reveal extends StatefulWidget {
     super.key,
     required this.child,
     this.delay = Duration.zero,
-    this.offset = const Offset(0, 40),
-    this.duration = const Duration(milliseconds: 700),
+    this.offset = const Offset(0, 18),
+    this.duration = const Duration(milliseconds: 450),
   });
   final Widget child;
   final Duration delay;
@@ -30,7 +30,7 @@ class _RevealState extends State<Reveal> {
     return VisibilityDetector(
       key: _key,
       onVisibilityChanged: (info) {
-        if (!_visible && info.visibleFraction > 0.08 && mounted) {
+        if (!_visible && info.visibleFraction > 0.02 && mounted) {
           setState(() => _visible = true);
         }
       },

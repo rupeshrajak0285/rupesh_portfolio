@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'pressable.dart';
 
-/// Glassmorphic card that lifts, brightens its border and glows on hover.
+/// Solid card that lifts slightly and brightens its border on hover.
 /// When [onTap] is set it is also keyboard-focusable with a visible ring.
 class HoverCard extends StatelessWidget {
   const HoverCard({
@@ -11,14 +11,16 @@ class HoverCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(24),
     this.glow = AppColors.primary,
-    this.borderRadius = 24,
-    this.lift = 6,
+    this.borderRadius = 20,
+    this.lift = 3,
     this.onTap,
     this.onHoverChanged,
     this.semanticLabel,
   });
   final Widget child;
   final EdgeInsetsGeometry padding;
+
+  /// Border and focus-ring colour on hover.
   final Color glow;
   final double borderRadius;
   final double lift;
@@ -37,23 +39,14 @@ class HoverCard extends StatelessWidget {
       builder: (context, s) {
         final on = s.highlighted;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 260),
+          duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
           transform: Matrix4.translationValues(0, on ? -lift : 0, 0),
           padding: padding,
           decoration: BoxDecoration(
-            gradient: AppColors.cardGradient,
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(color: on ? glow.withValues(alpha: .65) : AppColors.border),
-            boxShadow: [
-              if (on) ...[
-                // outer glow
-                BoxShadow(color: glow.withValues(alpha: .22), blurRadius: 40, offset: const Offset(0, 16)),
-                // tight border glow
-                BoxShadow(color: glow.withValues(alpha: .35), blurRadius: 10, spreadRadius: .5),
-              ],
-            ],
+            border: Border.all(color: on ? glow.withValues(alpha: .55) : AppColors.border),
           ),
           child: child,
         );

@@ -1,78 +1,167 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rupesh_portfolio/data/models/company_link.dart';
+import 'package:rupesh_portfolio/data/models/contact_message.dart';
 import 'package:rupesh_portfolio/data/models/day_stats.dart';
+import 'package:rupesh_portfolio/data/models/visit.dart';
 import 'package:rupesh_portfolio/presentation/pages/admin_page.dart';
+import 'package:rupesh_portfolio/services/admin_service.dart';
+import 'package:rupesh_portfolio/services/company_links.dart';
 import 'package:rupesh_portfolio/services/visitor_stats.dart';
 
-/// The /admin route must render without layout errors at every width: the
-/// "not enabled" notice, the passphrase gate and the dashboard with data.
+class FakeAdmin implements AdminService {
+  FakeAdmin({this.owner = true});
+  final bool owner;
+  bool ownerMarked = false;
+  final _auth = StreamController<bool>();
+  final _links = StreamController<List<CompanyLink>>.broadcast();
+  final saved = <CompanyLink>[
+    const CompanyLink(name: 'TCS', code: 'tcs-abc234', resumeOpens: 2, portfolioViews: 1, days: {'2026-12-24': 1, '2026-12-25': 2}),
+  ];
+
+  @override
+  Stream<bool> get signedIn => (_auth..add(false)).stream;
+  @override
+  Future<void> signIn() async => _auth.add(true);
+  @override
+  Future<void> signOut() async => _auth.add(false);
+  @override
+  void markOwner() => ownerMarked = true;
+
+  @override
+  Future<List<DayStats>> stats(int days) async {
+    if (!owner) throw Exception('[cloud_firestore/permission-denied]');
+    return [
+      for (final (i, id) in VisitorStats.lastDayIds(days).indexed)
+        DayStats(
+          day: id,
+          views: 3 + i * 2,
+          uniques: 1 + i,
+          resumeClicks: i % 3,
+          referrers: {'linkedin_com': i, 'a-very-long-referrer-host-name_example_org': 1},
+          sections: {'about': i, 'projects': 2},
+        ),
+    ];
+  }
+
+  @override
+  Stream<List<Visit>> visits() => Stream.value([
+        Visit(event: 'resume', at: DateTime(2026, 12, 25, 16, 5), source: '(direct)', device: 'Mobile · Chrome', zone: 'Asia/Kolkata', link: 'tcs-abc234'),
+        for (var i = 0; i < 14; i++)
+          Visit(event: 'portfolio', at: DateTime(2026, 12, 24), source: 'linkedin_com', device: 'Desktop · Safari', returning: true),
+      ]);
+
+  @override
+  Stream<List<ContactMessage>> messages() => Stream.value([
+        ContactMessage(name: 'Asha', email: 'asha.long.address@example-company.com', subject: 'Flutter role', message: 'Can we talk? ' * 20, company: 'TCS', at: DateTime(2026, 12, 25, 9)),
+      ]);
+
+  @override
+  Stream<List<CompanyLink>> links() async* {
+    yield List.of(saved);
+    yield* _links.stream;
+  }
+
+  @override
+  Future<void> addLink(CompanyLink link) async => _links.add(List.of(saved..insert(0, link)));
+  @override
+  Future<void> removeLink(String code) async => _links.add(List.of(saved..removeWhere((l) => l.code == code)));
+}
+
 void main() {
-  Future<List<DayStats>> fake(int days) async => [
-        for (final (i, id) in VisitorStats.lastDayIds(days).indexed)
-          DayStats(
-            day: id,
-            views: 3 + i * 2,
-            uniques: 1 + i,
-            resumeClicks: i % 3,
-            contactSubmissions: i % 5 == 0 ? 1 : 0,
-            referrers: {'linkedin_com': i, '(direct)': 2, 'a-very-long-referrer-host-name_example_org': 1},
-            sections: {'about': i, 'projects': 2, 'contact': 1},
-          ),
-      ];
+  Future<void> settle(WidgetTester t) async {
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 200));
+    }
+  }
 
   for (final w in [320.0, 414.0, 800.0, 1280.0]) {
-    /// Pumps [page], runs [act], and returns the framework errors raised
-    /// meanwhile. All `expect`s happen after FlutterError.onError is restored.
-    Future<List<String>> pump(WidgetTester t, Widget page, Future<void> Function() act) async {
+    Future<void> open(WidgetTester t, Widget page) async {
       t.view.physicalSize = Size(w, 900);
       t.view.devicePixelRatio = 1;
-      final errs = <String>[];
-      final old = FlutterError.onError;
-      FlutterError.onError = (d) => errs.add(d.exceptionAsString());
-      try {
-        await t.pumpWidget(MaterialApp(home: page));
-        await t.pump(const Duration(seconds: 1));
-        await act();
-      } finally {
-        FlutterError.onError = old;
-      }
-      return errs;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(MaterialApp(home: page));
+      await settle(t);
     }
 
-    testWidgets('admin notice @$w', (t) async {
-      final errs = await pump(t, const AdminPage(passphrase: ''), () async {});
-      expect(errs, isEmpty);
-      expect(find.textContaining('not enabled'), findsOneWidget);
+    testWidgets('no Firebase, then wrong account @$w', (t) async {
+      await open(t, const AdminPage());
+      expect(find.text('Could not connect to Firebase.'), findsOneWidget);
+
+      final other = FakeAdmin(owner: false);
+      await open(t, AdminPage(key: UniqueKey(), service: other));
+      await t.tap(find.text('Sign in with Google'));
+      await settle(t);
+      expect(find.text('This Google account cannot open this page.'), findsOneWidget);
+      expect(find.text('PAGE VIEWS'), findsNothing);
+      expect(other.ownerMarked, isFalse);
+      await t.tap(find.text('Sign out'));
+      await settle(t);
+      expect(find.text('Sign in with Google'), findsOneWidget);
     });
 
-    testWidgets('admin gate + dashboard @$w', (t) async {
-      final seen = <String, bool>{};
-      final errs = await pump(t, AdminPage(passphrase: 'pw', loadStats: fake), () async {
-        seen['gate'] = find.textContaining('passphrase').evaluate().isNotEmpty;
-        await t.enterText(find.byType(TextField), 'nope');
-        await t.tap(find.text('Unlock'));
-        await t.pump();
-        seen['wrong'] = find.text('Wrong passphrase').evaluate().isNotEmpty;
-        await t.enterText(find.byType(TextField), 'pw');
-        await t.tap(find.text('Unlock'));
-        // One frame subscribes the FutureBuilder, the next shows the data.
-        await t.pump();
-        await t.pump();
-        await t.pump(const Duration(seconds: 1));
-        seen['tiles'] = find.text('PAGE VIEWS').evaluate().isNotEmpty;
-        // Lazy ListView: on narrow screens the lists sit below the fold.
-        await t.dragUntilVisible(find.text('Top referrers'), find.byType(ListView), const Offset(0, -250));
-        seen['referrers'] = find.text('Top referrers').evaluate().isNotEmpty;
-        await t.drag(find.byType(ListView), const Offset(0, 3000));
-        await t.pump();
-        await t.tap(find.text('30 days'));
-        await t.pump();
-        await t.pump();
-        await t.pump(const Duration(seconds: 1));
-        seen['30d'] = find.text('PAGE VIEWS').evaluate().isNotEmpty;
+    testWidgets('dashboard, visits and links @$w', (t) async {
+      String? copied;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (c) async {
+        if (c.method == 'Clipboard.setData') copied = c.arguments['text'] as String;
+        return null;
       });
-      expect(errs, isEmpty, reason: 'layout errors @$w');
-      expect(seen, {'gate': true, 'wrong': true, 'tiles': true, 'referrers': true, '30d': true});
+      final admin = FakeAdmin();
+      await open(t, AdminPage(service: admin));
+      expect(find.text('PAGE VIEWS'), findsNothing);
+      await t.tap(find.text('Sign in with Google'));
+      await settle(t);
+      expect(find.text('PAGE VIEWS'), findsOneWidget);
+      expect(admin.ownerMarked, isTrue);
+
+      final list = find.byType(SingleChildScrollView).first;
+      Future<void> show(Finder f) async {
+        await t.dragUntilVisible(f, list, const Offset(0, -150));
+        await t.ensureVisible(f);
+        await settle(t);
+      }
+
+      await show(find.text('Flutter role'));
+      expect(find.textContaining('Can we talk?'), findsOneWidget);
+      await show(find.text('TCS opened the resume'));
+      expect(find.text('25 Dec, 4:05 PM · Mobile · Chrome · Asia/Kolkata · from a direct link'), findsOneWidget);
+      expect(find.text('Someone visited the portfolio'), findsNWidgets(9));
+      await show(find.text('Show all 15'));
+
+      await show(find.text('Resume 2 · Portfolio 1 · last opened 2026-12-25'));
+      await t.tap(find.text('Copy resume link'));
+      await settle(t);
+      expect(copied, CompanyLinks.resumeUrl('tcs-abc234'));
+      await t.pump(const Duration(seconds: 5));
+      await settle(t);
+
+      await t.enterText(find.byType(TextField), 'Infosys');
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+      expect(admin.saved.first.name, 'Infosys');
+      await show(find.text('Not opened yet'));
+
+      await show(find.text('Remove').last);
+      await t.tap(find.text('Remove').last);
+      await settle(t);
+      await t.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await settle(t);
+      expect(admin.saved, hasLength(2));
+      await t.tap(find.text('Remove').last);
+      await settle(t);
+      await t.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Remove')));
+      await settle(t);
+      expect(admin.saved.single.name, 'Infosys');
+
+      await show(find.text('Top referrers'));
+      // Back up: the live lists must still be there, not loading again.
+      await t.drag(list, const Offset(0, 6000));
+      await settle(t);
+      expect(find.text('Flutter role'), findsOneWidget);
+      expect(t.takeException(), isNull);
     });
   }
 }
