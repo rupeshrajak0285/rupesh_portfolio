@@ -24,11 +24,11 @@ class SkillsSection extends StatelessWidget {
           const SectionHeader(
             eyebrow: 'Skills',
             title: 'Tools I use to build and ship',
-            subtitle: 'From the Flutter layer down to native code, and out to the stores.',
+            subtitle: 'From Flutter and native code to ASP.NET Web APIs, and out to the stores.',
           ),
           const SizedBox(height: 40),
           EqualGrid(
-            columns: Responsive.value(context, mobile: 1, tablet: 2, desktop: 4),
+            columns: Responsive.value(context, mobile: 1, tablet: 2, desktop: 3),
             children: [for (final g in PortfolioData.skillGroups) _SkillCard(group: g)],
           ),
         ],

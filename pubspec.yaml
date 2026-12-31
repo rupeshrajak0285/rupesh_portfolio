@@ -61,6 +61,7 @@ flutter:
   assets:
     # Listed one by one, so photos and logos that are not used stay out of the build.
     - assets/images/app_store.png
+    - assets/images/employee_api.jpg
     - assets/images/logimonk.png
     - assets/images/pims_project.jpg
     - assets/images/play_store.png

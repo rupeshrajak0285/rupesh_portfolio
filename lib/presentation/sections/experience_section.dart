@@ -26,7 +26,7 @@ class ExperienceSection extends StatelessWidget {
         children: [
           const SectionHeader(
             eyebrow: 'Experience',
-            title: '4+ years of production apps',
+            title: '4+ years of production software',
             subtitle: 'In-house and client products across Odoo ERP, CRM, healthcare, FinTech and EdTech.',
           ),
           const SizedBox(height: 40),

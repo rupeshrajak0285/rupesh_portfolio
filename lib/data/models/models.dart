@@ -49,7 +49,7 @@ class Experience {
   final bool isCurrent;
 }
 
-enum ProjectPlatform { android, ios, web, package }
+enum ProjectPlatform { android, ios, web, package, api }
 
 class Project {
   const Project({
@@ -140,6 +140,7 @@ class Project {
   /// Filter tags used by the projects grid.
   List<String> get tags => [
         if (hasStoreLinks && pubDevUrl == null) 'On Stores',
+        if (tech.any((t) => t.toLowerCase().contains('asp.net'))) 'ASP.NET',
         if (tech.any((t) => t.toLowerCase().contains('odoo'))) 'Odoo',
         if (tech.any((t) => t.toLowerCase().contains('firebase'))) 'Firebase',
         if (odooUrl != null) 'Odoo Store',

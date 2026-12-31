@@ -10,7 +10,7 @@ class PortfolioData {
 
   static const String name = 'Rupesh Rajak';
   static const String firstName = 'Rupesh';
-  static const String role = 'Flutter Developer';
+  static const String role = 'Software Engineer | Flutter & .NET';
   static const String location = 'Pune, India';
   static const String email = 'rupeshrajak9211@gmail.com';
   static const String phone = '+91 95166 87164';
@@ -29,24 +29,25 @@ class PortfolioData {
   static const String enquirySubject = 'Flutter project / role enquiry';
 
   /// Hero headline; the part in [heroAccent] is set in the accent colour.
-  static const String heroLead = 'I build and ship Flutter apps for Android, iOS and web, ';
-  static const String heroAccent = 'end to end.';
+  static const String heroLead = 'I build Flutter apps for Android, iOS and web, plus .NET backend APIs, ';
+  static const String heroAccent = 'end\u00A0to\u00A0end.'; // never split over two lines
 
   /// Short hero pitch; the longer text is in [about].
   static const String heroPitch =
-      'From architecture to store release: native calling, Bluetooth devices, live GPS, payments and Odoo ERP '
-      'integration, for FinTech, EdTech, HealthTech and enterprise products.';
+      'From architecture to store release: native calling, Bluetooth devices, live GPS, payments, Odoo ERP '
+      'integration and ASP.NET Web APIs in C#, for FinTech, EdTech, HealthTech and enterprise products.';
 
-  static const List<String> heroFacts = ['4+ years with Flutter', '20+ apps built', '10+ Odoo ERP apps'];
+  static const List<String> heroFacts = ['4+ years of experience', '20+ apps built', '10+ Odoo ERP apps'];
 
   static const List<String> coreStack = [
-    'Flutter', 'Dart', 'BLoC', 'Provider', 'Riverpod', 'Firebase', 'REST', 'Odoo', 'Kotlin', 'Swift',
+    'Flutter', 'Dart', 'BLoC', 'Provider', 'Riverpod', 'Firebase', 'REST', 'ASP.NET Web API', 'Odoo', 'Kotlin', 'Swift',
   ];
 
   /// About section, one entry per paragraph.
   static const List<String> about = [
-    'I am a Flutter developer with 4+ years of experience and 20+ apps for Android, iOS and web, in FinTech, EdTech, HealthTech and enterprise ERP.',
+    'I am a software engineer working in Flutter and .NET, with 4+ years of experience and 20+ apps for Android, iOS and web, in FinTech, EdTech, HealthTech and enterprise ERP.',
     'I take an app through its whole life: requirements, architecture, development, testing, store release and the support after it. Much of my work sits where Flutter meets native code, such as calling with Twilio and CallKit, Bluetooth health devices, live maps and text scanning.',
+    'I also work on the backend. My first year was ASP.NET Web API development in C#, on the server side of OctaveHI, a FinTech investor portal, with Entity Framework, CQRS and the Repository pattern. After that I moved to its Flutter app.',
     'I have built 10+ apps on Odoo ERP, four of them listed on the Odoo Apps Store. I also publish open-source Dart packages: json_form_engine on pub.dev and odoo_network_kit on GitHub.',
   ];
 
@@ -80,7 +81,7 @@ class PortfolioData {
     (Icons.hub_outlined, 'ERP', 'Odoo 14 to 20', 'CRM, fleet, healthcare and field-sales apps on live Odoo data'),
     (Icons.memory_rounded, 'Native', 'Kotlin and Swift', 'Calling, Bluetooth devices, camera and payments'),
     (Icons.map_outlined, 'Location', 'Maps and GPS', 'Live tracking, geofences, routes and navigation'),
-    (Icons.cloud_outlined, 'Cloud', 'Firebase and APIs', 'Auth, Firestore, push, REST and WebSocket'),
+    (Icons.cloud_outlined, 'Backend', 'ASP.NET and Firebase', 'C# Web APIs, SQL, Auth, Firestore, push and WebSocket'),
     (Icons.rocket_launch_outlined, 'Release', 'Play Store and App Store', 'Signing, flavors, reviews and Shorebird updates'),
   ];
 
@@ -105,7 +106,7 @@ class PortfolioData {
       title: 'Languages & Frameworks',
       icon: FontAwesomeIcons.code.data,
       color: AppColors.primary,
-      skills: ['Dart', 'Flutter', 'Flutter Web', 'Android', 'iOS', 'Python (Odoo addons)'],
+      skills: ['Dart', 'Flutter', 'Flutter Web', 'Android', 'iOS', 'C#', 'Python (Odoo addons)'],
     ),
     SkillGroup(
       title: 'State Management',
@@ -128,7 +129,26 @@ class PortfolioData {
       ],
     ),
     SkillGroup(
-      title: 'APIs & Backend',
+      title: '.NET Backend & Database',
+      icon: Icons.dns_outlined,
+      color: AppColors.primary,
+      skills: [
+        'ASP.NET Web API',
+        'ASP.NET Core',
+        'Entity Framework',
+        'EF Core Migrations',
+        'LINQ',
+        'CQRS',
+        'MediatR',
+        'AutoMapper',
+        'Dependency Injection',
+        'Swagger',
+        'SQL Server',
+        'SQL Queries',
+      ],
+    ),
+    SkillGroup(
+      title: 'APIs & Data',
       icon: Icons.cable_rounded,
       color: AppColors.success,
       skills: [
@@ -247,15 +267,17 @@ class PortfolioData {
       ],
     ),
     Experience(
-      role: 'Software Engineer (Flutter)',
+      role: 'Software Engineer (ASP.NET Web API & Flutter)',
       company: 'LOGIMONK Technologies',
       logo: 'assets/images/logimonk.png',
       tagline: 'Software services for FinTech, EdTech and enterprise clients',
       period: 'Nov 2022 – Aug 2025',
       location: 'India',
       products: ['OctaveHI', 'Aspirant League', 'PIMS HQ'],
-      tech: ['Flutter', 'Flutter Web', 'Firebase', 'MVVM', 'REST', 'WebSocket', 'Play Store', 'App Store'],
+      tech: ['ASP.NET Web API', 'C#', 'Entity Framework', 'SQL', 'Flutter', 'Flutter Web', 'Firebase', 'MVVM', 'REST', 'WebSocket', 'Play Store', 'App Store'],
       highlights: [
+        'Worked for 1 year on the ASP.NET Web API backend of OctaveHI, an investor portal (FinTech), before moving to Flutter.',
+        'Developed Web APIs in C# for its investor and advisor sides with the CQRS and Repository patterns, Entity Framework for data access, and SQL and LINQ queries on the database side.',
         'Developed and maintained production apps across Android, iOS and Web, including OctaveHI (FinTech), Aspirant League (EdTech) and PIMS HQ (Enterprise).',
         'Delivered features end to end: UI, state management, REST API and WebSocket integration, Firebase (Auth, Firestore, FCM, Realtime DB), testing and store deployment.',
         'Applied MVVM, SOLID and clean code to build scalable architectures, reusable widget libraries and centralised Dio API services with interceptors and token auth.',
@@ -363,8 +385,11 @@ class PortfolioData {
     ),
     Project(
       title: 'OctaveHI · Investor Portal',
-      role: 'Flutter developer',
+      role: 'ASP.NET Web API and Flutter developer',
       responsibilities: [
+        'Developed the ASP.NET Web APIs for both the investor side and the advisor side of the web application',
+        'Structured the C# backend with CQRS, MediatR and the Repository pattern',
+        'Handled data access with Entity Framework, LINQ and SQL Server queries',
         'Built investor and advisor features from UI to API integration',
         'Worked on live portfolio charts and analytics screens',
         'Integrated token-based auth, Dio interceptors and FCM alerts',
@@ -374,14 +399,15 @@ class PortfolioData {
       category: 'FinTech',
       tagline: 'Investor and advisor portals with live portfolio analytics, on both stores.',
       description:
-          'Investment platform where two roles see the same money from different sides: investors track their portfolio, advisors manage the investors they serve. Secure token-based authentication, real-time portfolio charts and analytics, and FCM alerts for portfolio events, built at LOGIMONK with MVVM, centralised Dio API services with interceptors and token refresh, and released to Google Play and the App Store.',
+          'Investment platform where two roles see the same money from different sides: investors track their portfolio, advisors manage the investors they serve. I first worked on the web application backend, building ASP.NET Web APIs for the investor and advisor sides, and then on the Flutter app. Secure token-based authentication, real-time portfolio charts and analytics, and FCM alerts for portfolio events, built at LOGIMONK with MVVM, centralised Dio API services with interceptors and token refresh, and released to Google Play and the App Store.',
       features: [
         'Investor & advisor roles',
+        'ASP.NET Web APIs for the investor and advisor sides',
         'Real-time portfolio charts & analytics',
         'Token-based auth with Dio interceptors',
         'FCM alerts for portfolio events',
       ],
-      tech: ['Flutter', 'MVVM', 'Dio', 'REST', 'FCM', 'Charts'],
+      tech: ['ASP.NET Web API', 'C#', 'Entity Framework', 'SQL Server', 'ASP.NET Core', 'LINQ', 'CQRS', 'MediatR', 'Repository Pattern', 'AutoMapper', 'Dependency Injection', 'EF Core Migrations', 'Swagger', 'Flutter', 'MVVM', 'Dio', 'REST', 'FCM', 'Charts'],
       platforms: [ProjectPlatform.android, ProjectPlatform.ios],
       accent: Color(0xFF1F5FB0),
       icon: 'assets/images/screens/octavehi/icon.png',
@@ -389,6 +415,32 @@ class PortfolioData {
       playStoreUrl: 'https://play.google.com/store/apps/details?id=com.octavehi.app',
       appStoreUrl: 'https://apps.apple.com/in/app/octavehi/id1592076532',
       featured: true,
+    ),
+    Project(
+      title: 'Employee Management API',
+      role: 'Sole developer',
+      responsibilities: [
+        'Split the solution into API, Application, Core and Infrastructure projects',
+        'Wrote separate commands and queries with MediatR',
+        'Built the repositories, entity configuration and EF Core migrations',
+      ],
+      metrics: [('5', 'endpoints'), ('4', 'projects in the solution')],
+      category: 'Backend · ASP.NET Core',
+      tagline: 'Sample Web API for employees and departments, built with CQRS on .NET 8.',
+      description:
+          'A sample ASP.NET Core Web API that keeps commands and queries apart. Controllers call orchestrators, MediatR sends each command or query to its own handler, and repositories read and write SQL Server through Entity Framework Core. AutoMapper maps between models, commands and entities, and Swagger documents the endpoints. The code is public on GitHub.',
+      features: [
+        'Add employees with address and salary',
+        'Employee list, details and a paged list with name filter',
+        'Add departments',
+        'EF Core migrations for SQL Server',
+      ],
+      tech: ['ASP.NET Core', '.NET 8', 'C#', 'CQRS', 'MediatR', 'EF Core', 'SQL Server', 'AutoMapper', 'Swagger'],
+      platforms: [ProjectPlatform.api],
+      accent: Color(0xFF512BD4),
+      image: 'assets/images/employee_api.jpg',
+      screenshotNote: 'Code and endpoints from the public repository.',
+      githubUrl: '$github/ASP.NetCQRSProject',
     ),
     Project(
       title: 'Delivery Driver App',

@@ -311,6 +311,9 @@ class MobileMenu extends StatelessWidget {
                   for (final s in NavSection.values)
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(horizontal: 28),
+                      // Tighter on a short phone, so every item shows without scrolling.
+                      minTileHeight: MediaQuery.sizeOf(context).height < 780 ? 44 : 56,
+                      minVerticalPadding: 4,
                       title: Text(
                         s.label,
                         style: TextStyle(color: nav.active == s ? AppColors.primary : AppColors.textPrimary, fontWeight: FontWeight.w600, fontSize: 17),
@@ -331,15 +334,12 @@ class MobileMenu extends StatelessWidget {
                   PrimaryButton(label: 'Download Resume', icon: FontAwesomeIcons.fileArrowDown.data, onPressed: () => UrlUtils.openResume()),
                   const SizedBox(height: 16),
                   Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 4,
-                runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    spacing: 12,
+                    runSpacing: 8,
                     children: [
                       for (final s in PortfolioData.socials)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          child: SocialIconButton(icon: s.icon, tooltip: s.label, size: 40, onTap: () => UrlUtils.open(s.url)),
-                        ),
+                        SocialIconButton(icon: s.icon, tooltip: s.label, size: 40, onTap: () => UrlUtils.open(s.url)),
                     ],
                   ),
                 ],

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -17,32 +19,71 @@ class HeroSection extends StatelessWidget {
   const HeroSection({super.key, required this.sectionKey});
   final Key sectionKey;
 
+  /// Shortest first screen the layout is squeezed into; below it the page scrolls.
+  static const double _minFitHeight = 600;
+
+  /// Width over height of the portrait photo.
+  static const double _portraitRatio = 900 / 1011;
+
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.sizeOf(context).height;
+    if (Responsive.isMobile(context)) {
+      return SectionContainer(
+        sectionKey: sectionKey,
+        topPadding: 92,
+        verticalPadding: 32,
+        // On a phone the portrait comes first, but leaves room for the headline.
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: (height * .44).clamp(250.0, 460.0)),
+                child: const _Portrait(),
+              ),
+            ),
+            const SizedBox(height: 26),
+            const _HeroCopy(),
+          ],
+        ),
+      );
+    }
+
+    // Everything from the badge to the core stack fits in the window, however
+    // short it is: a laptop browser leaves far less height than a monitor.
+    final roomy = height >= 860;
+    final top = roomy ? Responsive.value<double>(context, mobile: 92, tablet: 124, desktop: 124, wide: 140) : 98.0;
+    final bottom = roomy ? 48.0 : 24.0;
+    final available = (height < _minFitHeight ? _minFitHeight : height) - top - bottom;
+    final gap = Responsive.isTablet(context) ? 40.0 : 64.0;
     return SectionContainer(
       sectionKey: sectionKey,
-      topPadding: Responsive.value<double>(context, mobile: 92, tablet: 124, desktop: 124, wide: 148),
-      verticalPadding: Responsive.value<double>(context, mobile: 32, tablet: 40, desktop: 48, wide: 64),
-      child: Responsive.isMobile(context)
-          // On a phone the portrait comes first, so it is on the first screen.
-          ? const Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(child: _Portrait()),
-                SizedBox(height: 32),
-                _HeroCopy(),
-              ],
-            )
-          : Row(
-              children: [
-                Expanded(flex: Responsive.isTablet(context) ? 9 : 11, child: const _HeroCopy()),
-                SizedBox(width: Responsive.isTablet(context) ? 40 : 72),
-                const Expanded(
-                  flex: 8,
-                  child: Align(alignment: Alignment.centerRight, child: _Portrait()),
+      topPadding: top,
+      verticalPadding: bottom,
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final portraitWidth = math.min((c.maxWidth - gap) * .43, available * _portraitRatio);
+          final copyWidth = c.maxWidth - gap - portraitWidth;
+          return Row(
+            children: [
+              SizedBox(
+                width: copyWidth,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: available),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(width: copyWidth, child: const _HeroCopy()),
+                  ),
                 ),
-              ],
-            ),
+              ),
+              SizedBox(width: gap),
+              SizedBox(width: portraitWidth, child: const _Portrait()),
+            ],
+          );
+        },
+      ),
     );
   }
 }
@@ -56,15 +97,20 @@ class _HeroCopy extends StatelessWidget {
   Widget build(BuildContext context) {
     final nav = context.read<NavProvider>();
     final text = Theme.of(context).textTheme;
+    final height = MediaQuery.sizeOf(context).height;
+    final isMobile = Responsive.isMobile(context);
+    // Gaps tighten on a short window.
+    final k = isMobile ? 1.0 : (height / 900).clamp(.66, 1.0);
     return LayoutBuilder(
       builder: (context, c) {
-        // Sized from the column, so it fills a laptop and a monitor alike.
-        final size = (c.maxWidth * .088).clamp(35.0, 108.0);
+        // Sized from the column and the window height, so it fits a laptop and a monitor alike.
+        final byWidth = c.maxWidth * .088;
+        final size = (isMobile ? byWidth : math.min(byWidth, height * .08)).clamp(35.0, 108.0);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Eyebrow('Open to Flutter roles, Pune or remote', boxed: true),
-            const SizedBox(height: 26),
+            const Eyebrow('Open to Flutter and .NET roles, Pune or remote', boxed: true),
+            SizedBox(height: 26 * k),
             Semantics(
               header: true,
               child: Text.rich(
@@ -81,12 +127,12 @@ class _HeroCopy extends StatelessWidget {
                 style: text.displayLarge!.copyWith(fontSize: size, height: 1.06, letterSpacing: size * -.028),
               ),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24 * k),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 860),
-              child: Text(PortfolioData.heroPitch, style: text.bodyLarge!.copyWith(fontSize: 18)),
+              child: Text(PortfolioData.heroPitch, style: text.bodyLarge!.copyWith(fontSize: k < .9 ? 16.5 : 18)),
             ),
-            const SizedBox(height: 24),
+            SizedBox(height: 24 * k),
             Wrap(
               spacing: 22,
               runSpacing: 10,
@@ -107,7 +153,7 @@ class _HeroCopy extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 32),
+            SizedBox(height: 32 * k),
             Wrap(
               spacing: 12,
               runSpacing: 12,
@@ -118,9 +164,9 @@ class _HeroCopy extends StatelessWidget {
                 for (final s in PortfolioData.socials) SocialIconButton(icon: s.icon, tooltip: s.label, size: 48, onTap: () => UrlUtils.open(s.url)),
               ],
             ),
-            const SizedBox(height: 36),
+            SizedBox(height: 36 * k),
             const Divider(height: 1, color: AppColors.border),
-            const SizedBox(height: 20),
+            SizedBox(height: 20 * k),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -156,8 +202,8 @@ class _Portrait extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 900),
         child: AspectRatio(
-          aspectRatio: 900 / 1011,
-          child: Stack(
+          aspectRatio: HeroSection._portraitRatio,
+          child: LayoutBuilder(builder: (context, box) => Stack(
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
@@ -213,14 +259,14 @@ class _Portrait extends StatelessWidget {
                           const Text(PortfolioData.location, style: TextStyle(color: AppColors.textSecondary, fontSize: 14.5)),
                         ],
                       ),
-                      // A small tablet portrait has no room for a second row.
-                      if (!Responsive.isTablet(context)) const AvailabilityLine(label: 'Ready to join'),
+                      // A small portrait has no room for a second row.
+                      if (box.maxWidth >= 310) const AvailabilityLine(label: 'Ready to join'),
                     ],
                   ),
                 ),
               ),
             ],
-          ),
+          )),
         ),
       ),
     );

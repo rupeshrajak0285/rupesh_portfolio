@@ -10,10 +10,10 @@ class TerminalCard extends StatelessWidget {
 
   static const _lines = [
     ('\$ ', 'flutter doctor --rupesh', AppColors.textPrimary),
-    ('[✓] ', 'Flutter (Channel stable, 4+ years, Android · iOS · Web)', AppColors.success),
+    ('[✓] ', 'Flutter (Channel stable, Android · iOS · Web)', AppColors.success),
     ('[✓] ', 'Architecture (MVVM, Clean, BLoC, Provider, GetX, Riverpod)', AppColors.success),
     ('[✓] ', 'Native (Platform Channels, Twilio Voice, CallKit, PushKit, BLE)', AppColors.success),
-    ('[✓] ', 'Backend (Firebase, REST, Odoo JSON-RPC / XML-RPC, WebSocket)', AppColors.success),
+    ('[✓] ', 'Backend (ASP.NET Web API, Firebase, Odoo JSON-RPC, WebSocket)', AppColors.success),
     ('[✓] ', 'Release (Play Store, App Store, R8, Flavors, Shorebird OTA)', AppColors.success),
     ('[✓] ', 'Open source (json_form_engine on pub.dev)', AppColors.success),
     ('', '• No issues found!', AppColors.primary),

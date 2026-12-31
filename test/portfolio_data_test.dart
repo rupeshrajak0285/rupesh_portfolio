@@ -24,6 +24,11 @@ void main() {
     });
   }
 
+  test('the ASP.NET filter finds the backend work', () {
+    final titles = PortfolioData.projects.where((p) => p.tags.contains('ASP.NET')).map((p) => p.title);
+    expect(titles, ['OctaveHI · Investor Portal', 'Employee Management API']);
+  });
+
   test('the Odoo Store count matches the store links', () {
     final listed = PortfolioData.projects.where((p) => p.odooUrl != null).length;
     expect(PortfolioData.stats.firstWhere((s) => s.label == 'Odoo Store apps').value, listed);

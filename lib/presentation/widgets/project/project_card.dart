@@ -118,5 +118,5 @@ class ProjectCard extends StatelessWidget {
   }
 
   /// "Sole Flutter developer" becomes "sole Flutter developer" mid-sentence.
-  static String _lowerFirst(String s) => s.startsWith('Flutter') ? s : s[0].toLowerCase() + s.substring(1);
+  static String _lowerFirst(String s) => s.startsWith('Flutter') || s.startsWith('ASP') ? s : s[0].toLowerCase() + s.substring(1);
 }

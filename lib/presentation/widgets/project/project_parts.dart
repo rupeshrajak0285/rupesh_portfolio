@@ -90,6 +90,7 @@ IconData platformIcon(ProjectPlatform p) => switch (p) {
       ProjectPlatform.ios => FontAwesomeIcons.apple.data,
       ProjectPlatform.web => FontAwesomeIcons.globe.data,
       ProjectPlatform.package => FontAwesomeIcons.boxOpen.data,
+      ProjectPlatform.api => Icons.dns_rounded,
     };
 
 /// The app's own icon, or a plain tile for projects without one.

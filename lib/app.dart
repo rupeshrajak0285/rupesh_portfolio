@@ -25,7 +25,7 @@ class PortfolioApp extends StatelessWidget {
     return ChangeNotifierProvider(
       create: (_) => NavProvider(),
       child: MaterialApp(
-        title: 'Rupesh Rajak · Flutter Developer',
+        title: 'Rupesh Rajak · Software Engineer | Flutter & .NET',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
         builder: Responsive.textScaleBuilder,

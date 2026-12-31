@@ -26,7 +26,7 @@ class ProjectsSection extends StatefulWidget {
 }
 
 class _ProjectsSectionState extends State<ProjectsSection> {
-  static const _filters = ['All', 'On Stores', 'Odoo', 'Odoo Store', 'Demo Video', 'Firebase', 'Web', 'Open Source'];
+  static const _filters = ['All', 'On Stores', 'ASP.NET', 'Odoo', 'Odoo Store', 'Demo Video', 'Firebase', 'Web', 'Open Source'];
   final _gridKey = GlobalKey();
   String _filter = 'All';
   bool _expanded = false;
