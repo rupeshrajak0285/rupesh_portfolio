@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rupesh Rajak · Resume</title>
+<noscript><meta http-equiv="refresh" content="0;url=../assets/assets/docs/Rupesh_Rajak_Resume.pdf"></noscript>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#09090B;color:#A6B0C3;font:16px system-ui,sans-serif;text-align:center}
+  a{color:#54C5F8} small{color:#66708A}
+</style>
+</head>
+<body>
+<main>
+  <p>Opening the resume… <a href="../assets/assets/docs/Rupesh_Rajak_Resume.pdf">Open it now</a></p>
+  <small>This link tells me it was opened (time, device type, time zone). No IP address is stored.</small>
+</main>
+<script>
+// Counts one open of a per-company link in Firestore `links/{code}`, then
+// forwards to the PDF. The resume must open even if counting fails.
+// Same values as lib/services/firebase_options.dart (checked by a test).
+var PROJECT = 'rupeshflutter-1d43a';
+var API_KEY = 'AIzaSyCjwlKbxzqNh8ZwqiGiv08K5p0CDxGPBbg';
+var PDF = '../assets/assets/docs/Rupesh_Rajak_Resume.pdf';
+
+(function () {
+  var done = false;
+  function go() { if (!done) { done = true; location.replace(PDF); } }
+  function owner() { try { return localStorage.getItem('rp_owner') !== null; } catch (e) { return false; } }
+
+  function id() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(10)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function returning() {
+    try { var b = localStorage.getItem('rp_visited') !== null; localStorage.setItem('rp_visited', '1'); return b; } catch (e) { return false; }
+  }
+  function zone() {
+    try { var z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return z.length > 60 ? '' : z; } catch (e) { return ''; }
+  }
+  // Same labels as VisitorStats.referrerKey and deviceLabel.
+  function source() {
+    try {
+      if (!document.referrer) return '(direct)';
+      var h = new URL(document.referrer).hostname;
+      return h === location.hostname ? '(internal)' : h.replace(/^(www|m|l|lm)\./, '').replace(/[^a-zA-Z0-9-]/g, '_').slice(0, 60);
+    } catch (e) { return '(unknown)'; }
+  }
+  function device() {
+    var ua = navigator.userAgent;
+    return (/iPad|Tablet/.test(ua) ? 'Tablet' : /Mobi|Android|iPhone/.test(ua) ? 'Mobile' : 'Desktop') + ' · ' +
+      (/Edg/.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Other');
+  }
+
+  function count() {
+    var code = new URLSearchParams(location.search).get('c') || '';
+    if (!/^[a-z0-9][a-z0-9-]{0,39}-[a-z0-9]{6}$/.test(code) || navigator.webdriver || owner()) return go();
+    setTimeout(go, 1500);
+    var day = new Date(Date.now() + 19800000).toISOString().slice(0, 10); // IST
+    var root = 'projects/' + PROJECT + '/databases/(default)/documents';
+    var one = { integerValue: '1' };
+    var url = 'https://firestore.googleapis.com/v1/' + root + ':commit?key=' + API_KEY;
+    function commit(writes) {
+      return fetch(url, { method: 'POST', keepalive: true, body: JSON.stringify({ writes: writes }) });
+    }
+    // Two commits, so a removed link still opens and is still logged.
+    Promise.all([
+      commit([{ transform: { document: root + '/links/' + code, fieldTransforms: [
+        { fieldPath: 'resumeOpens', increment: one },
+        { fieldPath: 'days.`' + day + '`', increment: one },
+        { fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }
+      ] }, currentDocument: { exists: true } }]),
+      commit([{ update: { name: root + '/visits/' + id(), fields: {
+        event: { stringValue: 'resume' },
+        source: { stringValue: source() },
+        device: { stringValue: device() },
+        zone: { stringValue: zone() },
+        returning: { booleanValue: returning() },
+        link: { stringValue: code }
+      } }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+        currentDocument: { exists: false } }])
+    ]).then(go, go);
+  }
+
+  // A tab opened in the background, or prerendered, counts once it is seen.
+  if (document.visibilityState === 'visible') count();
+  else document.addEventListener('visibilitychange', function f() {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', f);
+    count();
+  });
+})();
+</script>
+</body>
+</html>
