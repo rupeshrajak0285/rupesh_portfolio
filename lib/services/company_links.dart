@@ -10,7 +10,7 @@ import '../data/models/company_link.dart';
 class CompanyLinks {
   CompanyLinks._();
 
-  static const String siteUrl = 'https://rupeshrajak0285.github.io/rupesh_portfolio/';
+  static const String siteUrl = 'https://rupeshrajak0285.github.io/';
 
   /// Keep in step with firestore.rules and web/cv/index.html.
   static final RegExp codePattern = RegExp(r'^[a-z0-9][a-z0-9-]{0,39}-[a-z0-9]{6}$');

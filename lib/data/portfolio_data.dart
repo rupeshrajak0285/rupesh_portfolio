@@ -20,7 +20,7 @@ class PortfolioData {
   static const String pubDev = 'https://pub.dev/packages/json_form_engine';
   /// Bundled résumé (what the Resume buttons open). Replace the file to update it.
   static const String resumeAsset = 'assets/docs/Rupesh_Rajak_Resume.pdf';
-  static const String siteUrl = 'https://rupeshrajak0285.github.io/rupesh_portfolio/';
+  static const String siteUrl = 'https://rupeshrajak0285.github.io/';
   /// Source of this site.
   static const String repoUrl = 'https://github.com/rupeshrajak0285/rupesh_portfolio';
   /// Short availability line used in the hero badge.

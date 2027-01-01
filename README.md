@@ -1,7 +1,7 @@
 # Rupesh Rajak · Portfolio
 
 Software Engineer (Flutter & .NET) portfolio built with **Flutter Web** and **Firebase**.
-Live (GitHub Pages): https://rupeshrajak0285.github.io/rupesh_portfolio/
+Live (GitHub Pages): https://rupeshrajak0285.github.io/
 
 ## Features
 - Full-width, responsive layout from phone to large monitor

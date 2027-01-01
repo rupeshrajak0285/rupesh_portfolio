@@ -31,7 +31,7 @@ How I work: Clean Architecture / MVVM with BLoC or Provider, repository layers, 
 Open source: json_form_engine on pub.dev (150 pub points, 6 platforms) and the odoo_network_kit Dart library.
 
 Open to senior Flutter roles and freelance Flutter / Odoo mobile projects.
-Portfolio: https://rupeshrajak0285.github.io/rupesh_portfolio/
+Portfolio: https://rupeshrajak0285.github.io/
 GitHub: https://github.com/rupeshrajak0285 · pub.dev: https://pub.dev/packages/json_form_engine
 
 ---

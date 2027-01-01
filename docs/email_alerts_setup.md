@@ -1,6 +1,6 @@
 # Email alerts + visitor stats — setup guide
 
-Portfolio: https://rupeshrajak0285.github.io/rupesh_portfolio/
+Portfolio: https://rupeshrajak0285.github.io/
 Inbox: `rupesh.rajak.official9211@gmail.com` (change in `PortfolioData.email` / EmailJS template)
 
 What the code does today (option **B**, no backend, no Blaze plan):
@@ -96,7 +96,7 @@ Without the EmailJS variables the form still stores leads in Firestore (if confi
 ## 5. Visitor stats
 
 * `stats/<yyyy-mm-dd>` (IST days): `views`, `uniques` (localStorage flag per day, no cookies/fingerprinting), `referrers{host:n}`, `sections{name:n}` (once per session per section), `resumeClicks`, `contactSubmissions`.
-* Dashboard: **https://rupeshrajak0285.github.io/rupesh_portfolio/admin** → Google sign-in → 7/30-day tiles with delta vs previous period, daily bar chart, top referrers, sections viewed.
+* Dashboard: **https://rupeshrajak0285.github.io/admin** → Google sign-in → 7/30-day tiles with delta vs previous period, daily bar chart, top referrers, sections viewed.
 * Analytics (GA4) events are still logged: `portfolio_open`, `resume_click`, `hire_cta`, `contact_submitted`, `contact_email_failed`, `project_open`, `video_open` — see Firebase console → Analytics → Events (24 h delay).
 
 ## 5b. Links for companies and people (who opened it)
