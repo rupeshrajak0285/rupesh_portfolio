@@ -32,4 +32,12 @@ tmp=$(mktemp -d)
 cp -R build/pages/. "$tmp"
 cd "$tmp" && git init -q -b gh-pages && git add -A && git commit -q -m "Deploy portfolio to GitHub Pages" \
   && git push -f https://github.com/rupeshrajak0285/rupesh_portfolio.git gh-pages
+
+# Same build at the short address, https://rupeshrajak0285.github.io/. Only the
+# base path differs; the long address stays live for links already shared.
+sed -i.bak 's#<base href="/rupesh_portfolio/">#<base href="/">#' index.html && rm index.html.bak
+grep -q '<base href="/">' index.html
+cp index.html 404.html
+git add -A && git commit -q -m "Deploy portfolio to the short address" \
+  && git push -f https://github.com/rupeshrajak0285/rupeshrajak0285.github.io.git gh-pages:main
 rm -rf "$tmp"

@@ -1,3 +1,5 @@
+import '../../core/utils/linkedin_url.dart';
+
 /// One `visits/{id}` document: somebody opened the portfolio or the résumé.
 class Visit {
   const Visit({
@@ -8,6 +10,8 @@ class Visit {
     this.zone = '',
     this.link,
     this.returning = false,
+    this.name = '',
+    this.linkedin,
   });
 
   factory Visit.fromMap(Map<String, dynamic> m, DateTime? at) {
@@ -20,10 +24,12 @@ class Visit {
       zone: str('zone'),
       link: m['link'] is String ? m['link'] as String : null,
       returning: m['returning'] == true,
+      name: str('name'),
+      linkedin: LinkedInUrl.stored(m['linkedin']),
     );
   }
 
-  /// `portfolio` or `resume`.
+  /// `portfolio`, `resume` or `intro` (the visitor said who they are).
   final String event;
   final DateTime? at;
 
@@ -34,4 +40,8 @@ class Visit {
   /// Code of the company link used, if any.
   final String? link;
   final bool returning;
+
+  /// As typed by the visitor, `intro` only.
+  final String name;
+  final String? linkedin;
 }

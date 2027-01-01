@@ -80,7 +80,11 @@ class FirebaseAdminService implements AdminService {
   Future<void> addLink(CompanyLink link) => _db
       .collection('links')
       .doc(link.code)
-      .set({'name': link.name, 'createdAt': FieldValue.serverTimestamp()});
+      .set({
+        'name': link.name,
+        if (link.linkedin != null) 'linkedin': link.linkedin,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
 
   @override
   Future<void> removeLink(String code) => _db.collection('links').doc(code).delete();

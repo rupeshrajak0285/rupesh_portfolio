@@ -19,7 +19,7 @@ class FakeAdmin implements AdminService {
   final _auth = StreamController<bool>();
   final _links = StreamController<List<CompanyLink>>.broadcast();
   final saved = <CompanyLink>[
-    const CompanyLink(name: 'TCS', code: 'tcs-abc234', resumeOpens: 2, portfolioViews: 1, days: {'2026-12-24': 1, '2026-12-25': 2}),
+    const CompanyLink(name: 'TCS', code: 'tcs-abc234', linkedin: 'https://www.linkedin.com/in/asha', resumeOpens: 2, portfolioViews: 1, days: {'2026-12-24': 1, '2026-12-25': 2}),
   ];
 
   @override
@@ -50,7 +50,8 @@ class FakeAdmin implements AdminService {
   @override
   Stream<List<Visit>> visits() => Stream.value([
         Visit(event: 'resume', at: DateTime(2026, 12, 25, 16, 5), source: '(direct)', device: 'Mobile · Chrome', zone: 'Asia/Kolkata', link: 'tcs-abc234'),
-        for (var i = 0; i < 14; i++)
+        Visit(event: 'intro', at: DateTime(2026, 12, 25, 15), device: 'Desktop · Chrome', source: 'linkedin_com', name: 'Asha Rao', linkedin: 'https://www.linkedin.com/in/a-very-long-profile-name-for-wrapping-12345678'),
+        for (var i = 0; i < 13; i++)
           Visit(event: 'portfolio', at: DateTime(2026, 12, 24), source: 'linkedin_com', device: 'Desktop · Safari', returning: true),
       ]);
 
@@ -128,7 +129,9 @@ void main() {
       expect(find.textContaining('Can we talk?'), findsOneWidget);
       await show(find.text('TCS opened the resume'));
       expect(find.text('25 Dec, 4:05 PM · Mobile · Chrome · Asia/Kolkata · from a direct link'), findsOneWidget);
-      expect(find.text('Someone visited the portfolio'), findsNWidgets(9));
+      expect(find.text('Someone visited the portfolio'), findsNWidgets(8));
+      expect(find.text('Asha Rao left their name'), findsOneWidget);
+      expect(find.text('linkedin.com/in/asha'), findsOneWidget);
       await show(find.text('Show all 15'));
 
       await show(find.text('Resume 2 · Portfolio 1 · last opened 2026-12-25'));
@@ -138,10 +141,17 @@ void main() {
       await t.pump(const Duration(seconds: 5));
       await settle(t);
 
-      await t.enterText(find.byType(TextField), 'Infosys');
+      await t.enterText(find.byType(TextField).first, 'Infosys');
+      await t.enterText(find.byType(TextField).last, 'example.com/x');
+      await t.testTextInput.receiveAction(TextInputAction.done);
+      await settle(t);
+      expect(find.text('Use a link like linkedin.com/in/name'), findsOneWidget);
+      expect(admin.saved, hasLength(1));
+      await t.enterText(find.byType(TextField).last, 'linkedin.com/in/ravi/?x=1');
       await t.testTextInput.receiveAction(TextInputAction.done);
       await settle(t);
       expect(admin.saved.first.name, 'Infosys');
+      expect(admin.saved.first.linkedin, 'https://www.linkedin.com/in/ravi');
       await show(find.text('Not opened yet'));
 
       await show(find.text('Remove').last);

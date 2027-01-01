@@ -2,7 +2,8 @@
  * Portfolio alerts (Google Apps Script, free, runs in the owner's account).
  *
  * Every 5 minutes: reads new `visits` and `messages` from Firestore and alerts
- * the owner. Form messages always go by e-mail. Visits go to WhatsApp once it is
+ * the owner. Form messages, and visitors who left their name, always go by
+ * e-mail. All visits also go to WhatsApp once it is
  * set up, and by e-mail until then. No key is ever in the public site.
  *
  * WhatsApp settings (Project Settings → Script properties):
@@ -16,6 +17,7 @@
  */
 var PROJECT = 'rupeshflutter-1d43a';
 var ADMIN_URL = 'https://rupeshrajak0285.github.io/rupesh_portfolio/admin';
+var ALERT_TO = 'rupesh.flutterdev@gmail.com'; // where the alerts arrive
 var MAX_LINES = 15;
 
 // Utility template, language English (en), body:
@@ -57,35 +59,56 @@ function check() {
     }
 
     var visits = newDocs_('visits', 'at', props.getProperty('LAST_VISIT'));
+    var last = visits.length ? visits[visits.length - 1].at : null;
+    visits.filter(function (v) { return v.event === 'intro'; }).forEach(function (v) {
+      sendMail_('Portfolio visitor: ' + oneLine_(v.name), [
+        oneLine_(v.name) + ' visited your portfolio and left their name.',
+        'LinkedIn: ' + (v.linkedin || 'not given'),
+        details_(v), '', ADMIN_URL
+      ].join('\n'));
+    });
+    // Already mailed one by one; WhatsApp still gets them with the rest.
+    if (!whatsAppOn_()) visits = visits.filter(function (v) { return v.event !== 'intro'; });
     if (visits.length) {
-      var text = visitText_(visits, visits.some(function (v) { return v.link; }) ? companyNames_() : {});
+      var links = visits.some(function (v) { return v.link; }) ? links_() : {};
+      var text = visitText_(visits, links);
       var note = '';
       if (whatsAppOn_()) {
         try { sendWhatsApp_(text); } catch (e) { note = '\n\nSent by e-mail because WhatsApp failed: ' + e.message; }
       }
       if (note || !whatsAppOn_()) sendMail_('Portfolio: ' + visits.length + ' new visit(s)', text + note);
-      props.setProperty('LAST_VISIT', visits[visits.length - 1].at);
     }
+    if (last) props.setProperty('LAST_VISIT', last);
   } finally {
     lock.releaseLock();
   }
 }
 
-function visitText_(visits, names) {
+function when_(at) { return Utilities.formatDate(new Date(at), 'Asia/Kolkata', 'd MMM, h:mm a'); }
+
+function details_(v) {
+  // '(direct)' and the like say nothing; 'linkedin_com' is worth knowing.
+  var from = /^[a-z0-9]/i.test(v.source || '') ? 'from ' + v.source.replace(/_/g, '.') : '';
+  return [when_(v.at), v.device, v.zone, from].filter(String).join(' · ');
+}
+
+function visitText_(visits, links) {
   var lines = visits.slice(0, MAX_LINES).map(function (v) {
-    var who = v.link ? names[v.link] || v.link : 'Someone';
-    var what = v.event === 'resume' ? 'opened your resume' : 'visited your portfolio';
-    var when = Utilities.formatDate(new Date(v.at), 'Asia/Kolkata', 'd MMM, h:mm a');
-    return '👀 ' + who + ' ' + what + '\n' + [when, v.device, v.zone].filter(String).join(' · ');
+    var link = links[v.link] || {};
+    var who = oneLine_(v.name) || (v.link ? link.name || v.link : 'Someone');
+    var profile = v.name ? v.linkedin : link.linkedin;
+    var what = v.event === 'resume' ? 'opened your resume' : v.event === 'intro' ? 'left their name' : 'visited your portfolio';
+    return '👀 ' + who + ' ' + what + '\n' + details_(v) +
+      (profile ? '\n' + profile : '');
   });
   if (visits.length > MAX_LINES) lines.push('+ ' + (visits.length - MAX_LINES) + ' more');
   return lines.concat(ADMIN_URL).join('\n\n');
 }
 
-function companyNames_() {
-  var names = {};
-  query_({ from: [{ collectionId: 'links' }], limit: 500 }).forEach(function (d) { names[d.id] = d.name; });
-  return names;
+function links_() {
+  var links = {};
+  query_({ from: [{ collectionId: 'links' }], limit: 500 }).forEach(function (d) { links[d.id] = d; });
+  return links;
 }
 
 function newDocs_(collection, field, after) {
@@ -165,7 +188,7 @@ function sendCallMeBot_(text) {
 }
 
 function sendMail_(subject, body, replyTo) {
-  var mail = { to: Session.getEffectiveUser().getEmail(), subject: subject.slice(0, 200), body: body, name: 'Portfolio' };
+  var mail = { to: ALERT_TO, subject: subject.slice(0, 200), body: body, name: 'Portfolio' };
   if (replyTo) mail.replyTo = replyTo;
   MailApp.sendEmail(mail);
 }

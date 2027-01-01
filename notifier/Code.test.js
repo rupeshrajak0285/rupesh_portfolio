@@ -6,7 +6,7 @@ function world(db, props = {}, waStatus = 200) {
   const wrap = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, /^(at|createdAt)$/.test(k) ? { timestampValue: v } : { stringValue: v }]));
   const ctx = {
     console, PropertiesService: { getScriptProperties: () => P }, LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    Session: { getEffectiveUser: () => ({ getEmail: () => 'me@example.com' }) }, MailApp: { sendEmail: m => w.mail.push(m) },
+    MailApp: { sendEmail: m => w.mail.push(m) },
     Utilities: { formatDate: d => d.toISOString() },
     ScriptApp: { getOAuthToken: () => 'T', getProjectTriggers: () => [...w.triggers], deleteTrigger: t => w.triggers.splice(w.triggers.indexOf(t), 1),
       newTrigger: h => ({ timeBased: () => ({ everyMinutes: () => ({ create: () => w.triggers.push({ getHandlerFunction: () => h }) }) }) }) },
@@ -53,4 +53,24 @@ test('when WhatsApp fails, the visit arrives by e-mail with the reason, once', (
 test('nothing new sends nothing; setup twice keeps one trigger', () => {
   const w = world({}); w.run('check'); assert.equal(w.mail.length, 0);
   w.run('setup'); w.run('setup'); assert.equal(w.triggers.length, 1); w.run('stop'); assert.equal(w.triggers.length, 0);
+});
+test('a visitor who left a name arrives by e-mail with the LinkedIn link, once, and on WhatsApp when it is on', () => {
+  const visits = [visit('2026-12-25T10:00:00Z'), visit('2026-12-25T10:01:00Z', { event: 'intro', name: 'Asha', linkedin: 'https://www.linkedin.com/in/asha' })];
+  for (const props of [{}, wa]) {
+    const w = world({ visits }, props); w.run('check'); w.run('check');
+    assert.equal(w.mail.length, props === wa ? 1 : 2); assert.equal(w.mail[0].to, 'rupesh.flutterdev@gmail.com');
+    assert.equal(w.mail[0].subject, 'Portfolio visitor: Asha'); assert.match(w.mail[0].body, /linkedin\.com\/in\/asha/);
+    assert.equal(w.wa.length, props === wa ? 1 : 0);
+    if (props === wa) assert.match(w.wa[0], /Asha left their name[^]*linkedin\.com\/in\/asha/);
+  }
+});
+test('a link made for a person names them, with their profile', () => {
+  const w = world({ visits: [visit('2026-12-25T10:00:00Z', { link: 'asha-abc234' })], links: [{ id: 'asha-abc234', name: 'Asha', linkedin: 'https://www.linkedin.com/in/asha' }] });
+  w.run('check'); w.run('check');
+  assert.equal(w.mail.length, 1); assert.match(w.mail[0].body, /Asha visited your portfolio[^]*linkedin\.com\/in\/asha/);
+});
+test('says where a visitor came from, when known', () => {
+  const w = world({ visits: [visit('2026-12-25T10:00:00Z', { source: 'linkedin_com' }), visit('2026-12-25T10:01:00Z', { source: '(direct)' })] });
+  w.run('check');
+  assert.match(w.mail[0].body, /from linkedin\.com/); assert.doesNotMatch(w.mail[0].body, /direct/);
 });

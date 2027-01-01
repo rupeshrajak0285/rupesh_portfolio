@@ -23,13 +23,13 @@ class CompanyLinks {
   static String resumeUrl(String code) => '${siteUrl}cv/?c=$code';
   static String portfolioUrl(String code) => '$siteUrl?c=$code';
 
-  static CompanyLink create(String company, {Random? random}) {
+  static CompanyLink create(String company, {String? linkedin, Random? random}) {
     final rnd = random ?? Random.secure();
     var slug = company.toLowerCase().replaceAll(RegExp('[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
     if (slug.length > 40) slug = slug.substring(0, 40).replaceAll(RegExp(r'-+$'), '');
     if (slug.isEmpty) slug = 'company';
     final suffix = [for (var i = 0; i < 6; i++) _alphabet[rnd.nextInt(_alphabet.length)]].join();
-    return CompanyLink(name: company.trim(), code: '$slug-$suffix');
+    return CompanyLink(name: company.trim(), code: '$slug-$suffix', linkedin: linkedin);
   }
 
   /// The valid code in a tracking URL, or null.

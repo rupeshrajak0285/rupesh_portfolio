@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/url_utils.dart';
+import '../../data/models/company_link.dart';
 import '../../data/models/visit.dart';
 
 /// The visit log, newest first; updates live while the page is open.
 class VisitList extends StatefulWidget {
-  const VisitList({super.key, required this.visits, this.companyNames = const {}});
+  const VisitList({super.key, required this.visits, this.links = const {}});
 
   /// Null while loading.
   final List<Visit>? visits;
 
-  /// Link code → company name.
-  final Map<String, String> companyNames;
+  /// By code, to name the company or person a visit came from.
+  final Map<String, CompanyLink> links;
 
   static const int preview = 10;
 
@@ -50,8 +52,14 @@ class _VisitListState extends State<VisitList> {
   }
 
   Widget _row(Visit v) {
-    final company = v.link == null ? null : widget.companyNames[v.link] ?? v.link;
-    final what = v.event == 'resume' ? 'opened the resume' : 'visited the portfolio';
+    final link = widget.links[v.link];
+    final who = v.name.isNotEmpty ? v.name : link?.name ?? v.link;
+    final linkedin = v.linkedin ?? (v.name.isEmpty ? link?.linkedin : null);
+    final what = switch (v.event) {
+      'resume' => 'opened the resume',
+      'intro' => 'left their name',
+      _ => 'visited the portfolio',
+    };
     final details = [
       if (v.at != null) VisitList.time(v.at!),
       if (v.device.isNotEmpty) v.device,
@@ -66,15 +74,26 @@ class _VisitListState extends State<VisitList> {
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2, right: AppSpacing.s),
-            child: Icon(v.event == 'resume' ? Icons.description_rounded : Icons.visibility_rounded,
-                size: 16, color: company != null ? AppColors.success : AppColors.primary),
+            child: Icon(
+                switch (v.event) {
+                  'resume' => Icons.description_rounded,
+                  'intro' => Icons.person_rounded,
+                  _ => Icons.visibility_rounded,
+                },
+                size: 16,
+                color: who != null ? AppColors.success : AppColors.primary),
           ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${company ?? 'Someone'} $what',
+              Text('${who ?? 'Someone'} $what',
                   style: TextStyle(
-                      color: AppColors.textPrimary, fontWeight: company != null ? FontWeight.w700 : FontWeight.w400)),
+                      color: AppColors.textPrimary, fontWeight: who != null ? FontWeight.w700 : FontWeight.w400)),
               Text(details, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+              if (linkedin != null)
+                TextButton(
+                  onPressed: () => UrlUtils.open(linkedin),
+                  child: Text(linkedin.replaceFirst('https://www.', '')),
+                ),
             ]),
           ),
         ],

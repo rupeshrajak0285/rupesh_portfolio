@@ -1,8 +1,11 @@
-/// A tracking link made for one company, with its counters (`links/{code}`).
+import '../../core/utils/linkedin_url.dart';
+
+/// A tracking link made for one company or person, with its counters (`links/{code}`).
 class CompanyLink {
   const CompanyLink({
     required this.name,
     required this.code,
+    this.linkedin,
     this.resumeOpens = 0,
     this.portfolioViews = 0,
     this.days = const {},
@@ -14,6 +17,7 @@ class CompanyLink {
     return CompanyLink(
       name: m['name'] is String ? m['name'] as String : code,
       code: code,
+      linkedin: LinkedInUrl.stored(m['linkedin']),
       resumeOpens: num_(m['resumeOpens']),
       portfolioViews: num_(m['portfolioViews']),
       days: days is Map ? {for (final e in days.entries) e.key.toString(): num_(e.value)} : const {},
@@ -21,6 +25,9 @@ class CompanyLink {
   }
 
   final String name, code;
+
+  /// Profile of the person the link was made for, if given.
+  final String? linkedin;
   final int resumeOpens, portfolioViews;
 
   /// Opens per IST day (`2026-12-25` → 2), résumé and portfolio together.

@@ -18,6 +18,7 @@ import '../sections/services_section.dart';
 import '../sections/skills_section.dart';
 import '../widgets/command_palette.dart';
 import '../widgets/deferred_build.dart';
+import '../widgets/intro_card.dart';
 import '../widgets/nav_bar.dart';
 import '../widgets/page_backdrop.dart';
 import '../widgets/pressable.dart';
@@ -107,6 +108,7 @@ class _HomePageState extends State<HomePage> {
             child: NavBar(onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(), onSearch: _openSearch),
           ),
           const _BackToTop(),
+          const IntroPrompt(),
         ],
       ),
     );

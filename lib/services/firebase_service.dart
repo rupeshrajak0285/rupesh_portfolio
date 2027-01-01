@@ -77,12 +77,14 @@ class FirebaseService {
   }
 
   /// Adds one line to the visit log (see `VisitorStats.logVisit`).
-  Future<void> addVisit(Map<String, Object> visit) async {
-    if (!_ready) return;
+  Future<bool> addVisit(Map<String, Object> visit) async {
+    if (!_ready) return false;
     try {
       await FirebaseFirestore.instance.collection('visits').add({...visit, 'at': FieldValue.serverTimestamp()});
+      return true;
     } catch (e) {
       debugPrint('[Visits] write failed: $e');
+      return false;
     }
   }
 }

@@ -218,7 +218,7 @@ class _AdminPageState extends State<AdminPage> {
             StreamBuilder<List<CompanyLink>>(
               stream: _links,
               builder: (context, links) {
-                final names = {for (final l in links.data ?? const <CompanyLink>[]) l.code: l.name};
+                final byCode = {for (final l in links.data ?? const <CompanyLink>[]) l.code: l};
                 return Column(children: [
                   _Card(
                     title: 'Recent visits',
@@ -226,12 +226,12 @@ class _AdminPageState extends State<AdminPage> {
                       stream: _visits,
                       builder: (context, v) => v.hasError
                           ? Text('Could not load visits: ${v.error}', style: const TextStyle(color: AppColors.pink))
-                          : VisitList(visits: v.data, companyNames: names),
+                          : VisitList(visits: v.data, links: byCode),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.m),
                   _Card(
-                    title: 'Company links',
+                    title: 'Links for companies and people',
                     child: links.hasError
                         ? Text('Could not load links: ${links.error}', style: const TextStyle(color: AppColors.pink))
                         : CompanyLinksPanel(links: links.data, onAdd: _service!.addLink, onRemove: _service!.removeLink),

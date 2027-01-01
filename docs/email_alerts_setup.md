@@ -99,11 +99,11 @@ Without the EmailJS variables the form still stores leads in Firestore (if confi
 * Dashboard: **https://rupeshrajak0285.github.io/rupesh_portfolio/admin** → Google sign-in → 7/30-day tiles with delta vs previous period, daily bar chart, top referrers, sections viewed.
 * Analytics (GA4) events are still logged: `portfolio_open`, `resume_click`, `hire_cta`, `contact_submitted`, `contact_email_failed`, `project_open`, `video_open` — see Firebase console → Analytics → Events (24 h delay).
 
-## 5b. Company links (which company opened the resume)
+## 5b. Links for companies and people (who opened it)
 
-* On `/admin` → *Company links*: type a company name → **Copy resume link** (`…/cv/?c=tcs-4f9k2q`, counts and opens the PDF) or **Copy portfolio link** (`…/?c=tcs-4f9k2q`).
+* On `/admin` → *Company links*: type a company or person, and optionally their LinkedIn link → **Copy resume link** (`…/cv/?c=tcs-4f9k2q`, counts and opens the PDF) or **Copy portfolio link** (`…/?c=tcs-4f9k2q`).
 * Counts are in Firestore `links/<code>`: `resumeOpens`, `portfolioViews`, `days{date:n}`. Only the owner can create, list or remove links.
-* *Recent visits* (`visits/<id>`) lists each portfolio or resume open live: time, device, browser time zone, referrer and the company link used. No IP, name or e-mail is stored. A forwarded link counts for the same company, and some mail scanners may add a false open.
+* *Recent visits* (`visits/<id>`) lists each portfolio or resume open live: time, device, browser time zone, referrer and the company link used. No IP is stored. A name is known only for a visitor who used their own link, or who typed it in the *Who is visiting?* card (`event: intro`); nothing else can reveal a LinkedIn visitor. A forwarded link counts for the same company, and some mail scanners may add a false open.
 * A browser where `/admin` was opened by the owner is not counted.
 
 ## 5c. Alerts for new visits and messages (Apps Script, free)
@@ -111,7 +111,7 @@ Without the EmailJS variables the form still stores leads in Firestore (if confi
 `notifier/Code.gs` runs in the owner's Google account every 5 minutes and reads Firestore directly, so no key is in the public site.
 
 1. https://script.google.com (owner's account) → New project → paste `Code.gs`; Project Settings → *Show appsscript.json* → paste `appsscript.json`.
-2. Run `setup` once and allow access. Form messages and visits now arrive by e-mail. `stop` turns it off.
+2. Run `setup` once and allow access. Form messages and visits now arrive by e-mail at `ALERT_TO` in `Code.gs`. `stop` turns it off.
 3. WhatsApp, official Cloud API (test number, no payment card):
    1. https://developers.facebook.com/apps → **Create App** → *Connect with customers through WhatsApp*.
    2. **API Setup**: add the receiving number under **To**, verify the code sent to it, send the sample message. Copy the **Phone number ID**.

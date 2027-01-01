@@ -9,6 +9,13 @@ service cloud.firestore {
       return !(field in request.resource.data) || isStr(field, max);
     }
 
+    // A profile link only, so /admin and the alerts never show another address.
+    function optLinkedIn() {
+      return !('linkedin' in request.resource.data)
+        || (request.resource.data.linkedin is string
+          && request.resource.data.linkedin.matches('^https://www\\.linkedin\\.com/in/[A-Za-z0-9_%.~-]{1,200}$'));
+    }
+
     // The Google account that may open /admin.
     function isOwner() {
       return request.auth != null
@@ -75,8 +82,9 @@ service cloud.firestore {
       allow read, delete: if isOwner();
       allow create: if isOwner()
         && code.matches('^[a-z0-9][a-z0-9-]{0,39}-[a-z0-9]{6}$')
-        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'createdAt', 'linkedin'])
         && isStr('name', 120)
+        && optLinkedIn()
         && request.resource.data.createdAt == request.time;
       allow update: if request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['resumeOpens', 'portfolioViews', 'days', 'updatedAt'])
@@ -91,13 +99,18 @@ service cloud.firestore {
       }
     }
 
-    // Visit log shown on /admin: one document per portfolio or resume open.
+    // Visit log shown on /admin: one document per portfolio or
+    // resume open, or per visitor who left their name (`intro`).
     match /visits/{id} {
       allow read, delete: if isOwner();
       allow update: if false;
       allow create: if request.resource.data.keys().hasAll(['event', 'at', 'source', 'device'])
-        && request.resource.data.keys().hasOnly(['event', 'at', 'source', 'device', 'zone', 'link', 'returning'])
-        && request.resource.data.event in ['portfolio', 'resume']
+        && request.resource.data.keys().hasOnly(['event', 'at', 'source', 'device', 'zone', 'link', 'returning', 'name', 'linkedin'])
+        && (request.resource.data.event in ['portfolio', 'resume']
+            && !request.resource.data.keys().hasAny(['name', 'linkedin'])
+          || request.resource.data.event == 'intro'
+            && isStr('name', 120) && request.resource.data.name.size() > 0
+            && optLinkedIn())
         && request.resource.data.at == request.time
         && isStr('source', 60)
         && isStr('device', 40)

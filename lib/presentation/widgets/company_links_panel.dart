@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/linkedin_url.dart';
+import '../../core/utils/url_utils.dart';
 import '../../data/models/company_link.dart';
 import '../../services/company_links.dart';
 
-/// Creates per-company links and shows how often each one was opened.
+/// Creates one link per company or person and shows how often each one was opened.
 class CompanyLinksPanel extends StatefulWidget {
   const CompanyLinksPanel({super.key, required this.links, required this.onAdd, required this.onRemove});
 
@@ -21,11 +23,13 @@ class CompanyLinksPanel extends StatefulWidget {
 
 class _CompanyLinksPanelState extends State<CompanyLinksPanel> {
   final _input = TextEditingController();
+  final _linkedin = TextEditingController();
   String? _error;
 
   @override
   void dispose() {
     _input.dispose();
+    _linkedin.dispose();
     super.dispose();
   }
 
@@ -41,9 +45,15 @@ class _CompanyLinksPanelState extends State<CompanyLinksPanel> {
   void _add() {
     final name = _input.text.trim();
     if (name.isEmpty) return;
+    final invalid = LinkedInUrl.validate(_linkedin.text);
+    if (invalid != null) {
+      setState(() => _error = invalid);
+      return;
+    }
     _run(() async {
-      await widget.onAdd(CompanyLinks.create(name));
+      await widget.onAdd(CompanyLinks.create(name, linkedin: LinkedInUrl.normalize(_linkedin.text)));
       _input.clear();
+      _linkedin.clear();
     });
   }
 
@@ -75,7 +85,7 @@ class _CompanyLinksPanelState extends State<CompanyLinksPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Make one link per company and put it in the e-mail to that company.',
+          'Make one link per company or person and send each only their own. When it is opened, Recent visits shows that name.',
           style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
         ),
         const SizedBox(height: AppSpacing.m),
@@ -86,12 +96,20 @@ class _CompanyLinksPanelState extends State<CompanyLinksPanel> {
               maxLength: 80,
               onSubmitted: (_) => _add(),
               style: const TextStyle(color: AppColors.textPrimary),
-              decoration: const InputDecoration(hintText: 'Company name', counterText: ''),
+              decoration: const InputDecoration(hintText: 'Company or person', counterText: ''),
             ),
           ),
           const SizedBox(width: AppSpacing.s),
           FilledButton(onPressed: _add, child: const Text('Add')),
         ]),
+        const SizedBox(height: AppSpacing.s),
+        TextField(
+          controller: _linkedin,
+          maxLength: 300,
+          onSubmitted: (_) => _add(),
+          style: const TextStyle(color: AppColors.textPrimary),
+          decoration: const InputDecoration(hintText: 'Their LinkedIn link (optional)', counterText: ''),
+        ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.only(top: AppSpacing.s),
@@ -128,6 +146,8 @@ class _CompanyLinksPanelState extends State<CompanyLinksPanel> {
             ),
           ]),
           Wrap(children: [
+            if (l.linkedin != null)
+              TextButton(onPressed: () => UrlUtils.open(l.linkedin!), child: const Text('LinkedIn')),
             TextButton(onPressed: () => _copy('Resume', CompanyLinks.resumeUrl(l.code)), child: const Text('Copy resume link')),
             TextButton(
                 onPressed: () => _copy('Portfolio', CompanyLinks.portfolioUrl(l.code)), child: const Text('Copy portfolio link')),

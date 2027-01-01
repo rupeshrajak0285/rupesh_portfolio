@@ -12,7 +12,7 @@ class PortfolioData {
   static const String firstName = 'Rupesh';
   static const String role = 'Software Engineer | Flutter & .NET';
   static const String location = 'Pune, India';
-  static const String email = 'rupeshrajak9211@gmail.com';
+  static const String email = 'rupesh.flutterdev@gmail.com';
   static const String phone = '+91 95166 87164';
   static const String phoneRaw = '+919516687164';
   static const String linkedin = 'https://www.linkedin.com/in/iamrupeshrajak/';

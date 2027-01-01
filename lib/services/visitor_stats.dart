@@ -57,19 +57,31 @@ class VisitorStats {
     await FirebaseService.instance.ready;
     if (isOwner || !FirebaseService.instance.isReady) return;
     final link = CompanyLinks.visitCode;
-    final zone = BrowserInfo.timeZone;
     await Future.wait([
-      FirebaseService.instance.addVisit({
-        'event': event,
-        'source': referrerKey(BrowserInfo.referrer),
-        'device': deviceLabel(BrowserInfo.userAgent),
-        'zone': zone.length > 60 ? '' : zone,
-        'returning': returning,
-        if (link != null) 'link': link,
-      }),
+      FirebaseService.instance.addVisit(_visit(event, returning)),
       if (link != null)
         FirebaseService.instance.bumpLink(link, event == 'resume' ? 'resumeOpens' : 'portfolioViews', dayId()),
     ]);
+  }
+
+  /// A visitor who chose to say who they are (see `IntroCard`).
+  Future<bool> sendIntro(String name, String? linkedin) => FirebaseService.instance.addVisit({
+        ..._visit('intro', _returning),
+        'name': name,
+        if (linkedin != null) 'linkedin': linkedin,
+      });
+
+  static Map<String, Object> _visit(String event, bool returning) {
+    final link = CompanyLinks.visitCode;
+    final zone = BrowserInfo.timeZone;
+    return {
+      'event': event,
+      'source': referrerKey(BrowserInfo.referrer),
+      'device': deviceLabel(BrowserInfo.userAgent),
+      'zone': zone.length > 60 ? '' : zone,
+      'returning': returning,
+      if (link != null) 'link': link,
+    };
   }
 
   /// `Mobile · Chrome` from a user-agent string; web/cv/index.html does the same.
