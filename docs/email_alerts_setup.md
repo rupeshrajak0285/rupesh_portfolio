@@ -111,7 +111,7 @@ Without the EmailJS variables the form still stores leads in Firestore (if confi
 `notifier/Code.gs` runs in the owner's Google account every 5 minutes and reads Firestore directly, so no key is in the public site.
 
 1. https://script.google.com (owner's account) → New project → paste `Code.gs`; Project Settings → *Show appsscript.json* → paste `appsscript.json`.
-2. Run `setup` once and allow access. Form messages and visits now arrive by e-mail at `ALERT_TO` in `Code.gs`. `stop` turns it off.
+2. Run `setup` once and allow access. Form messages now arrive by e-mail at `ALERT_TO` in `Code.gs`; visits too when `MAIL_VISITS` is `true` (now `false`). `stop` turns it off.
 3. WhatsApp, official Cloud API (test number, no payment card):
    1. https://developers.facebook.com/apps → **Create App** → *Connect with customers through WhatsApp*.
    2. **API Setup**: add the receiving number under **To**, verify the code sent to it, send the sample message. Copy the **Phone number ID**.

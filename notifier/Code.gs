@@ -2,9 +2,9 @@
  * Portfolio alerts (Google Apps Script, free, runs in the owner's account).
  *
  * Every 5 minutes: reads new `visits` and `messages` from Firestore and alerts
- * the owner. Form messages, and visitors who left their name, always go by
- * e-mail. All visits also go to WhatsApp once it is
- * set up, and by e-mail until then. No key is ever in the public site.
+ * the owner. Form messages always go by e-mail. Visits go to WhatsApp once it
+ * is set up, and by e-mail only while MAIL_VISITS is true. No key is ever in
+ * the public site.
  *
  * WhatsApp settings (Project Settings → Script properties):
  *   WHATSAPP_PHONE    +91…  the number that receives the alerts
@@ -16,8 +16,9 @@
  * Start: run setup() once. Stop: run stop().
  */
 var PROJECT = 'rupeshflutter-1d43a';
-var ADMIN_URL = 'https://rupeshrajak0285.github.io/rupesh_portfolio/admin';
+var ADMIN_URL = 'https://rupeshrajak0285.github.io/admin';
 var ALERT_TO = 'rupesh.flutterdev@gmail.com'; // where the alerts arrive
+var MAIL_VISITS = false; // true: also e-mail visits and visitors who left their name
 var MAX_LINES = 15;
 
 // Utility template, language English (en), body:
@@ -27,10 +28,11 @@ var META_API = 'https://graph.facebook.com/v23.0/';
 
 function setup() {
   stop();
-  var now = new Date().toISOString();
-  PropertiesService.getScriptProperties().setProperties({ LAST_VISIT: now, LAST_MESSAGE: now });
+  var now = new Date().toISOString(), props = PropertiesService.getScriptProperties();
+  // Messages sent while the alerts were off still arrive; old visits do not.
+  props.setProperties({ LAST_VISIT: now, LAST_MESSAGE: props.getProperty('LAST_MESSAGE') || now });
   ScriptApp.newTrigger('check').timeBased().everyMinutes(5).create();
-  sendMail_('Portfolio alerts are on', 'You will be told about new visits and messages.\n' + ADMIN_URL);
+  sendMail_('Portfolio alerts are on', 'You will be told about new ' + (MAIL_VISITS ? 'visits and ' : '') + 'messages.\n' + ADMIN_URL);
 }
 
 function stop() {
@@ -60,15 +62,15 @@ function check() {
 
     var visits = newDocs_('visits', 'at', props.getProperty('LAST_VISIT'));
     var last = visits.length ? visits[visits.length - 1].at : null;
-    visits.filter(function (v) { return v.event === 'intro'; }).forEach(function (v) {
+    if (MAIL_VISITS) visits.filter(function (v) { return v.event === 'intro'; }).forEach(function (v) {
       sendMail_('Portfolio visitor: ' + oneLine_(v.name), [
         oneLine_(v.name) + ' visited your portfolio and left their name.',
         'LinkedIn: ' + (v.linkedin || 'not given'),
         details_(v), '', ADMIN_URL
       ].join('\n'));
     });
-    // Already mailed one by one; WhatsApp still gets them with the rest.
-    if (!whatsAppOn_()) visits = visits.filter(function (v) { return v.event !== 'intro'; });
+    // Names were mailed one by one above; WhatsApp still gets them with the rest.
+    if (!whatsAppOn_()) visits = MAIL_VISITS ? visits.filter(function (v) { return v.event !== 'intro'; }) : [];
     if (visits.length) {
       var links = visits.some(function (v) { return v.link; }) ? links_() : {};
       var text = visitText_(visits, links);

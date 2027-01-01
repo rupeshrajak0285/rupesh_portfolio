@@ -1,6 +1,7 @@
 // node --test notifier/
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), vm = require('vm'), path = require('path');
-function world(db, props = {}, waStatus = 200) {
+// mailVisits null keeps the setting in Code.gs.
+function world(db, props = {}, waStatus = 200, mailVisits = true) {
   const w = { mail: [], wa: [], meta: [], props: { LAST_VISIT: '2026-01-01T00:00:00Z', LAST_MESSAGE: '2026-01-01T00:00:00Z', ...props }, triggers: [] };
   const P = { getProperty: k => w.props[k] ?? null, setProperty: (k, v) => (w.props[k] = v), setProperties: o => Object.assign(w.props, o) };
   const wrap = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, /^(at|createdAt)$/.test(k) ? { timestampValue: v } : { stringValue: v }]));
@@ -18,6 +19,7 @@ function world(db, props = {}, waStatus = 200) {
       return { getContentText: () => JSON.stringify(rows.length ? rows.map((d, i) => ({ document: { name: `x/${c}/${d.id || i}`, fields: wrap(d) } })) : [{ readTime: 'x' }]) };
     } } };
   vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8'), ctx);
+  if (mailVisits !== null) ctx.MAIL_VISITS = mailVisits;
   return Object.assign(w, { run: f => ctx[f]() });
 }
 const visit = (at, more = {}) => ({ at, event: 'portfolio', device: 'Mobile · Chrome', zone: 'Asia/Kolkata', ...more });
@@ -73,4 +75,16 @@ test('says where a visitor came from, when known', () => {
   const w = world({ visits: [visit('2026-12-25T10:00:00Z', { source: 'linkedin_com' }), visit('2026-12-25T10:01:00Z', { source: '(direct)' })] });
   w.run('check');
   assert.match(w.mail[0].body, /from linkedin\.com/); assert.doesNotMatch(w.mail[0].body, /direct/);
+});
+test('as configured, only form messages are mailed, and visits do not pile up', () => {
+  const visits = [visit('2026-12-25T10:00:00Z'), visit('2026-12-25T10:01:00Z', { event: 'intro', name: 'Asha' })];
+  const w = world({ visits, messages: [msg] }, {}, 200, null);
+  w.run('check'); w.run('check');
+  assert.deepEqual(w.mail.map(m => m.subject), ['Portfolio message: Job x']);
+  assert.equal(w.props.LAST_VISIT, '2026-12-25T10:01:00Z');
+});
+test('a message sent while the alerts were off arrives after setup', () => {
+  const w = world({ messages: [msg] }, {}, 200, null);
+  w.run('setup'); w.run('check');
+  assert.deepEqual(w.mail.map(m => m.subject), ['Portfolio alerts are on', 'Portfolio message: Job x']);
 });
